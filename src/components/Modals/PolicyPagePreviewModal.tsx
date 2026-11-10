@@ -66,7 +66,7 @@ export const PolicyPagePreviewModal: React.FC<PolicyPagePreviewModalProps> = ({
         <div className="px-6 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
           <div className="flex items-center space-x-1.5 text-slate-500 dark:text-slate-400">
             <ShieldCheck className="w-4 h-4 text-emerald-500" />
-            <span>Official Insighte Policy Document (Page {category.pageNumber})</span>
+            <span>Official Insighte Policy Document (Original Page {category.sourcePageNumber ?? category.pageNumber})</span>
           </div>
 
           <div className="flex items-center space-x-2">

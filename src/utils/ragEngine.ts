@@ -131,7 +131,7 @@ export function retrievePolicyContext(
   const citations: PolicyCitation[] = finalCategories.map(cat => ({
     categoryId: cat.id,
     title: cat.title,
-    pageNumber: cat.pageNumber,
+    pageNumber: cat.sourcePageNumber ?? cat.pageNumber,
     policyType: cat.policyType,
     snippet: cat.summary
   }));
@@ -169,12 +169,12 @@ export function generateLocalPolicyResponse(
 
   const primaryCat = matchedCategories[0];
   const responseParts = [
-    `Based on the official **Insighte ${primaryCat.policyType === 'consultant' ? 'Consultant Policy Handbook' : 'Employee Service Manual'}** ([Page ${primaryCat.pageNumber}: ${primaryCat.title}]):\n\n`,
+    `Based on the official **Insighte ${primaryCat.policyType === 'consultant' ? 'Consultant Policy Handbook' : 'Employee Service Manual'}** ([Page ${primaryCat.sourcePageNumber ?? primaryCat.pageNumber}: ${primaryCat.title}]):\n\n`,
     `### Key Policy Provisions\n`,
     `> ${primaryCat.summary}\n\n`,
     `#### Relevant Clause Details:\n`,
     primaryCat.content.split('\n\n').slice(1, 4).join('\n\n'),
-    `\n\n📌 *For complete text, refer to Page ${primaryCat.pageNumber} in the policy document viewer.*`
+    `\n\n📌 *For complete text, refer to Page ${primaryCat.sourcePageNumber ?? primaryCat.pageNumber} in the policy document viewer.*`
   ];
 
   return {

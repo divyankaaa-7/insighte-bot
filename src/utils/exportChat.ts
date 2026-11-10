@@ -4,7 +4,7 @@ export function exportChatToCSV(messages: ChatMessage[], currentRole: PolicyRole
   const headers = ['Timestamp', 'Role', 'Sender', 'Message', 'Citations'];
   
   const rows = messages.map(msg => {
-    const citationsStr = (msg.citations || []).map(c => `P.${c.pageNumber}: ${c.title}`).join(' | ');
+    const citationsStr = (msg.citations || []).map(c => `Original page ${c.pageNumber}: ${c.title}`).join(' | ');
     const cleanText = msg.text.replace(/"/g, '""').replace(/\n/g, ' ');
     return [
       `"${msg.timestamp}"`,
@@ -38,7 +38,7 @@ export function generateShareText(messages: ChatMessage[]): string {
     .map(m => {
       const prefix = m.sender === 'user' ? '❓ Query:' : '💡 Insighte Policy Bot:';
       const cites = (m.citations && m.citations.length > 0)
-        ? `\n[Citations: ${m.citations.map(c => `Page ${c.pageNumber}: ${c.title}`).join(', ')}]`
+        ? `\n[Citations: ${m.citations.map(c => `Original page ${c.pageNumber}: ${c.title}`).join(', ')}]`
         : '';
       return `${prefix}\n${m.text}${cites}`;
     })

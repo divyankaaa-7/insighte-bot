@@ -5,7 +5,10 @@ export interface PolicyCategory {
   id: string;
   title: string;
   policyType: PolicyRole;
+  /** Position in the policy book; reassigned after additions, deletions, and restorations. */
   pageNumber: number;
+  /** Page in the original uploaded document. */
+  sourcePageNumber?: number;
   lastUpdated: string;
   summary: string;
   content: string;

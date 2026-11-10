@@ -233,11 +233,12 @@ export const PolicyUploader: React.FC<PolicyUploaderProps> = ({
     if (approved.length === 0) return;
 
     const now = new Date().toISOString().slice(0, 10);
-    const newPolicies: PolicyCategory[] = approved.map(d => ({
+    const newPolicies: PolicyCategory[] = approved.map((d, index) => ({
       id: d.id,
       title: d.title,
       policyType: d.policyType,
-      pageNumber: d.pageNumber,
+      pageNumber: existingPolicies.filter(policy => policy.policyType === d.policyType).length + index + 1,
+      sourcePageNumber: d.pageNumber,
       lastUpdated: now,
       summary: d.summary,
       content: d.content,

@@ -202,7 +202,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                           {cat.title}
                         </h4>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">
-                          {cat.summary}
+                          Original page {cat.sourcePageNumber ?? cat.pageNumber} · {cat.summary}
                         </p>
                       </div>
                     </div>
@@ -221,7 +221,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                   <div className="p-4 sm:p-5 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                     <div className="flex items-center space-x-3">
                       <div className="px-3 py-1.5 rounded-xl bg-pink-100 dark:bg-pink-950/80 text-pink-700 dark:text-pink-300 font-bold text-xs border border-pink-200 dark:border-pink-800">
-                        Page {activeCategory.pageNumber} of {bookPolicies.length}
+                        P.{activeCategory.pageNumber} · Original page {activeCategory.sourcePageNumber ?? activeCategory.pageNumber}
                       </div>
                       <div>
                         <h3 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -263,7 +263,13 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                   </div>
 
                 </div>
-              ) : null}
+              ) : (
+                <div className="p-12 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                  <BookOpen className="w-8 h-8 mx-auto mb-3 text-slate-300 dark:text-slate-600" />
+                  <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300">This policy book is empty</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">No active policies are available in this book.</p>
+                </div>
+              )}
             </div>
 
           </div>

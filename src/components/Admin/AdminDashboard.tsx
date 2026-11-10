@@ -23,7 +23,8 @@ import {
   Undo2,
   MessageSquareText,
   RefreshCw,
-  Upload
+  Upload,
+  Archive
 } from 'lucide-react';
 import { LogoConfig, PolicyCategory, PolicyRole } from '../../types';
 import { INITIAL_CONSULTANT_POLICIES, INITIAL_EMPLOYEE_POLICIES } from '../../data/defaultPolicies';
@@ -37,6 +38,15 @@ interface ChatFeedback {
   comment: string;
   rating: 'helpful' | 'not-helpful' | null;
   createdAt: string;
+}
+
+interface DeletedPolicyRecord {
+  id: string;
+  policy: PolicyCategory;
+  originalPolicyType: PolicyRole;
+  originalPageNumber: number;
+  originalIndex: number;
+  deletedAt: string;
 }
 
 interface AdminDashboardProps {
@@ -58,7 +68,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onClose,
   initialSelectedCategory
 }) => {
-  const [activeTab, setActiveTab] = useState<'consultant' | 'employee' | 'branding' | 'backup' | 'feedback' | 'upload'>(
+  const [activeTab, setActiveTab] = useState<'consultant' | 'employee' | 'branding' | 'backup' | 'feedback' | 'upload' | 'recycle'>(
     initialSelectedCategory ? initialSelectedCategory.policyType : 'consultant'
   );
   const [chatFeedback, setChatFeedback] = useState<ChatFeedback[]>([]);
@@ -93,6 +103,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [newSummary, setNewSummary] = useState('');
   const [newContent, setNewContent] = useState('');
   const [newKeywords, setNewKeywords] = useState('');
+  const [selectedPolicyIds, setSelectedPolicyIds] = useState<string[]>([]);
+  const [deletedPolicyEntries, setDeletedPolicyEntries] = useState<DeletedPolicyRecord[]>([]);
+  const [recycleLoading, setRecycleLoading] = useState(false);
+  const [recycleError, setRecycleError] = useState('');
+  const [selectedDeletedIds, setSelectedDeletedIds] = useState<string[]>([]);
 
   // Undo history stack: each entry is a snapshot of policies before the change
   const MAX_HISTORY = 20;
@@ -126,6 +141,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   }, [activeTab, loadChatFeedback]);
 
+  const loadDeletedPolicies = useCallback(async () => {
+    setRecycleLoading(true);
+    setRecycleError('');
+    try {
+      const response = await fetch('/api/admin/deleted-policies');
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || 'Could not load the Recycle Bin.');
+      setDeletedPolicyEntries(Array.isArray(result.deletedPolicies) ? result.deletedPolicies : []);
+    } catch (error) {
+      setRecycleError(error instanceof Error ? error.message : 'Could not load the Recycle Bin.');
+    } finally {
+      setRecycleLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeTab === 'recycle') void loadDeletedPolicies();
+  }, [activeTab, loadDeletedPolicies]);
+
   // Wrapped update: pushes current policies to history before updating
   const handleUpdatePoliciesWithHistory = useCallback((updated: PolicyCategory[]) => {
     setPolicyHistory(prev => {
@@ -152,6 +186,95 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       .sort((a, b) => a.pageNumber - b.pageNumber);
   }, [policies, activeTab]);
 
+  const toggleSelectedPolicy = (id: string) => {
+    setSelectedPolicyIds(previous => previous.includes(id)
+      ? previous.filter(selectedId => selectedId !== id)
+      : [...previous, id]);
+  };
+
+  const selectAllPolicies = (checked: boolean) => {
+    setSelectedPolicyIds(checked ? tabPolicies.map(policy => policy.id) : []);
+  };
+
+  const handleDeletePolicies = async (ids: string[]) => {
+    if (ids.length === 0) return;
+    const policyNames = tabPolicies.filter(policy => ids.includes(policy.id)).map(policy => policy.title);
+    const confirmation = ids.length === 1
+      ? `Move "${policyNames[0]}" to the Recycle Bin?`
+      : `Move ${ids.length} selected policies to the Recycle Bin?`;
+    if (!window.confirm(confirmation)) return;
+
+    try {
+      const response = await fetch('/api/admin/policies/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || 'Could not delete the selected policies.');
+      onUpdatePolicies(result.policies);
+      setDeletedPolicyEntries(result.deletedPolicies);
+      setSelectedPolicyIds([]);
+      setSelectedCategoryId(result.policies.find((policy: PolicyCategory) => policy.policyType === activeTab)?.id || '');
+      showSaveSuccess();
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Could not delete the selected policies.');
+    }
+  };
+
+  const handleRestorePolicies = async (ids: string[]) => {
+    if (ids.length === 0) return;
+    try {
+      const response = await fetch('/api/admin/deleted-policies/restore', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || 'Could not restore the selected policies.');
+      onUpdatePolicies(result.policies);
+      setDeletedPolicyEntries(result.deletedPolicies);
+      setSelectedDeletedIds([]);
+      showSaveSuccess();
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Could not restore the selected policies.');
+    }
+  };
+
+  const handlePermanentlyDeletePolicies = async (ids: string[]) => {
+    if (ids.length === 0) return;
+    const confirmation = ids.length === 1
+      ? 'Permanently delete this policy? This cannot be undone.'
+      : `Permanently delete ${ids.length} selected policies? This cannot be undone.`;
+    if (!window.confirm(confirmation)) return;
+    try {
+      const response = await fetch('/api/admin/deleted-policies/permanent-delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || 'Could not permanently delete the selected policies.');
+      setDeletedPolicyEntries(result.deletedPolicies);
+      setSelectedDeletedIds([]);
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Could not permanently delete the selected policies.');
+    }
+  };
+
+  const handleEmptyRecycleBin = async () => {
+    if (deletedPolicyEntries.length === 0 || !window.confirm(`Permanently delete all ${deletedPolicyEntries.length} policies in the Recycle Bin? This cannot be undone.`)) return;
+    try {
+      const response = await fetch('/api/admin/deleted-policies/empty', { method: 'POST' });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || 'Could not empty the Recycle Bin.');
+      setDeletedPolicyEntries([]);
+      setSelectedDeletedIds([]);
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Could not empty the Recycle Bin.');
+    }
+  };
+
   // Active category
   const activeCategory = useMemo(() => {
     if (tabPolicies.length === 0) return null;
@@ -163,7 +286,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   React.useEffect(() => {
     if (activeCategory) {
       setEditTitle(activeCategory.title);
-      setEditPage(activeCategory.pageNumber);
+      setEditPage(activeCategory.sourcePageNumber ?? activeCategory.pageNumber);
       setEditSummary(activeCategory.summary);
       setEditContent(activeCategory.content);
       setEditKeywords(activeCategory.keywords.join(', '));
@@ -205,7 +328,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         return {
           ...p,
           title: editTitle.trim(),
-          pageNumber: Number(editPage) || 1,
+          sourcePageNumber: Number(editPage) || 1,
           summary: editSummary.trim(),
           content: editContent,
           keywords: editKeywords.split(',').map(s => s.trim()).filter(Boolean),
@@ -229,7 +352,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       id: `${activeTab}-${Date.now()}`,
       title: newTitle.trim(),
       policyType: activeTab as PolicyRole,
-      pageNumber: Number(newPage) || (tabPolicies.length + 1),
+      pageNumber: tabPolicies.length + 1,
+      sourcePageNumber: Number(newPage) || 1,
       summary: newSummary.trim() || newTitle.trim(),
       content: newContent,
       keywords: newKeywords.split(',').map(s => s.trim()).filter(Boolean),
@@ -247,17 +371,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   // Delete category
-  const handleDeleteCategory = (catId: string, title: string) => {
-    if (tabPolicies.length <= 1) {
-      alert('At least one policy category must remain in the document.');
-      return;
-    }
-    if (window.confirm(`Are you sure you want to remove the category "${title}" from the ${activeTab} policy book?`)) {
-      const updated = policies.filter(p => p.id !== catId);
-      handleUpdatePoliciesWithHistory(updated);
-      setSelectedCategoryId(updated.find(p => p.policyType === activeTab)?.id || '');
-      showSaveSuccess();
-    }
+  const handleDeleteCategory = (catId: string) => {
+    void handleDeletePolicies([catId]);
   };
 
   // Save branding
@@ -386,7 +501,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* Tabs */}
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
         <button
-          onClick={() => setActiveTab('consultant')}
+          onClick={() => {
+            setSelectedPolicyIds([]);
+            setActiveTab('consultant');
+          }}
           className={`flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all ${
             activeTab === 'consultant'
               ? 'bg-pink-600 text-white shadow-md shadow-pink-500/20'
@@ -401,7 +519,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </button>
 
         <button
-          onClick={() => setActiveTab('employee')}
+          onClick={() => {
+            setSelectedPolicyIds([]);
+            setActiveTab('employee');
+          }}
           className={`flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all ${
             activeTab === 'employee'
               ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
@@ -452,6 +573,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </button>
 
         <button
+          onClick={() => {
+            setSelectedDeletedIds([]);
+            setActiveTab('recycle');
+          }}
+          className={`flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+            activeTab === 'recycle'
+              ? 'bg-amber-600 text-white shadow-md shadow-amber-500/20'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }`}
+        >
+          <Archive className="w-4 h-4" />
+          <span>Recycle Bin</span>
+          <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-white/20">{deletedPolicyEntries.length}</span>
+        </button>
+
+        <button
           id="admin-upload-tab-btn"
           onClick={() => setActiveTab('upload')}
           className={`flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all ${
@@ -491,13 +628,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 )}
               </div>
 
-              <button
-                onClick={() => setIsAddModalOpen(true)}
-                className="flex items-center justify-center space-x-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-linear-to-r from-pink-500 to-rose-600 text-white shadow-xs hover:opacity-95 transition-all shrink-0"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Add Category / Page</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => selectAllPolicies(selectedPolicyIds.length !== tabPolicies.length)}
+                  disabled={tabPolicies.length === 0}
+                  className="flex items-center justify-center px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 disabled:opacity-50"
+                >
+                  {selectedPolicyIds.length === tabPolicies.length && tabPolicies.length > 0 ? 'Deselect All' : 'Select All'}
+                </button>
+                <button
+                  onClick={() => void handleDeletePolicies(selectedPolicyIds)}
+                  disabled={selectedPolicyIds.length === 0}
+                  className="flex items-center justify-center space-x-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete Selected ({selectedPolicyIds.length})</span>
+                </button>
+                <button
+                  onClick={() => setIsAddModalOpen(true)}
+                  className="flex items-center justify-center space-x-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-linear-to-r from-pink-500 to-rose-600 text-white shadow-xs hover:opacity-95 transition-all shrink-0"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add Category / Page</span>
+                </button>
+              </div>
             </div>
 
             {/* Live Search Results */}
@@ -521,7 +675,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-pink-50 dark:hover:bg-pink-950/40 border border-slate-200 dark:border-slate-700/80 cursor-pointer transition-all"
                       >
                         <div className="flex items-center justify-between text-xs font-bold text-slate-900 dark:text-white">
-                          <span>Page {m.category.pageNumber}: {m.category.title}</span>
+                          <span>P.{m.category.pageNumber} · Original page {m.category.sourcePageNumber ?? m.category.pageNumber}: {m.category.title}</span>
                           <span className="px-1.5 py-0.2 rounded-sm bg-pink-100 dark:bg-pink-950 text-pink-700 dark:text-pink-300 text-[10px]">
                             {m.count} hits
                           </span>
@@ -547,11 +701,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   Modular Categorisation ({tabPolicies.length})
                 </span>
                 <span className="text-[11px] text-slate-400">
-                  Click to view exact page
+                  {tabPolicies.length === 0 ? 'Add a policy to get started' : 'Click to view original page'}
                 </span>
               </div>
 
               <div className="space-y-2">
+                {tabPolicies.length === 0 && (
+                  <div className="p-8 text-center rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700">
+                    <BookOpen className="w-7 h-7 mx-auto mb-2 text-slate-300 dark:text-slate-600" />
+                    <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">This policy book is empty</p>
+                    <p className="text-[11px] text-slate-500 mt-1">Use “Add Category / Page” or upload a policy document.</p>
+                  </div>
+                )}
                 {tabPolicies.map((cat) => {
                   const isSelected = activeCategory?.id === cat.id;
                   return (
@@ -565,6 +726,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       }`}
                     >
                       <div className="flex items-start space-x-3">
+                        <input
+                          type="checkbox"
+                          aria-label={`Select ${cat.title}`}
+                          checked={selectedPolicyIds.includes(cat.id)}
+                          onClick={event => event.stopPropagation()}
+                          onChange={() => toggleSelectedPolicy(cat.id)}
+                          className="mt-2 accent-pink-600"
+                        />
                         <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 ${
                           isSelected
                             ? 'bg-pink-600 text-white'
@@ -588,7 +757,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleDeleteCategory(cat.id, cat.title);
+                          handleDeleteCategory(cat.id);
                         }}
                         className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-all ml-2"
                         title="Remove category"
@@ -611,7 +780,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <div className="p-4 sm:p-5 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center space-x-3">
                       <div className="px-3 py-1.5 rounded-xl bg-pink-100 dark:bg-pink-950/80 text-pink-700 dark:text-pink-300 font-bold text-xs border border-pink-200 dark:border-pink-800">
-                        Page {activeCategory.pageNumber} of {tabPolicies.length}
+                        P.{activeCategory.pageNumber} · Original page {activeCategory.sourcePageNumber ?? activeCategory.pageNumber}
                       </div>
                       <div>
                         <h3 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -670,7 +839,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           </div>
                           <div>
                             <label className="block text-slate-700 dark:text-slate-300 font-medium mb-1">
-                              Document Page Number
+                              Original PDF Page Number
                             </label>
                             <input
                               type="number"
@@ -1061,6 +1230,107 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       )}
 
+      {activeTab === 'recycle' && (
+        <div className="space-y-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">Policy Recycle Bin</h3>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                Restore policies to their original book or permanently remove them.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => setSelectedDeletedIds(
+                  selectedDeletedIds.length === deletedPolicyEntries.length
+                    ? []
+                    : deletedPolicyEntries.map(entry => entry.id)
+                )}
+                disabled={deletedPolicyEntries.length === 0}
+                className="rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50 dark:bg-slate-800 dark:text-slate-300"
+              >
+                {selectedDeletedIds.length === deletedPolicyEntries.length && deletedPolicyEntries.length > 0 ? 'Deselect All' : 'Select All'}
+              </button>
+              <button
+                onClick={() => void handleRestorePolicies(selectedDeletedIds)}
+                disabled={selectedDeletedIds.length === 0}
+                className="rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+              >
+                Restore Selected ({selectedDeletedIds.length})
+              </button>
+              <button
+                onClick={() => void handlePermanentlyDeletePolicies(selectedDeletedIds)}
+                disabled={selectedDeletedIds.length === 0}
+                className="rounded-xl bg-rose-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+              >
+                Delete Selected Permanently ({selectedDeletedIds.length})
+              </button>
+              <button
+                onClick={() => void handleEmptyRecycleBin()}
+                disabled={deletedPolicyEntries.length === 0}
+                className="rounded-xl border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 disabled:opacity-50 dark:border-rose-900 dark:text-rose-300"
+              >
+                Empty Recycle Bin
+              </button>
+            </div>
+          </div>
+
+          {recycleError && (
+            <p role="alert" className="rounded-xl bg-rose-50 p-3 text-xs text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">
+              {recycleError}
+            </p>
+          )}
+          {recycleLoading ? (
+            <p className="p-8 text-center text-xs text-slate-500">Loading deleted policies...</p>
+          ) : deletedPolicyEntries.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center dark:border-slate-700">
+              <Archive className="mx-auto mb-2 h-7 w-7 text-slate-300 dark:text-slate-600" />
+              <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">The Recycle Bin is empty</p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {deletedPolicyEntries.map(entry => (
+                <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 p-3 dark:border-slate-800">
+                  <label className="flex min-w-0 flex-1 items-start gap-3">
+                    <input
+                      type="checkbox"
+                      aria-label={`Select deleted policy ${entry.policy.title}`}
+                      checked={selectedDeletedIds.includes(entry.id)}
+                      onChange={() => setSelectedDeletedIds(previous => previous.includes(entry.id)
+                        ? previous.filter(id => id !== entry.id)
+                        : [...previous, entry.id])}
+                      className="mt-1 accent-amber-600"
+                    />
+                    <span className="min-w-0">
+                      <span className="block truncate text-xs font-bold text-slate-900 dark:text-white">{entry.policy.title}</span>
+                      <span className="mt-1 block text-[11px] text-slate-500 dark:text-slate-400">
+                        {entry.originalPolicyType === 'consultant' ? 'Consultant Policy Book' : 'Employee Policy Book'}
+                        {' · '}Original page {entry.originalPageNumber}
+                        {' · '}Deleted {new Date(entry.deletedAt).toLocaleString()}
+                      </span>
+                    </span>
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => void handleRestorePolicies([entry.id])}
+                      className="rounded-lg bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                    >
+                      Restore
+                    </button>
+                    <button
+                      onClick={() => void handlePermanentlyDeletePolicies([entry.id])}
+                      className="rounded-lg bg-rose-50 px-3 py-1.5 text-[11px] font-semibold text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+                    >
+                      Delete Permanently
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {activeTab === 'feedback' && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
@@ -1184,7 +1454,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
-                    Page Number in Document *
+                    Original PDF Page Number *
                   </label>
                   <input
                     type="number"

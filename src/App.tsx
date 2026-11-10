@@ -66,22 +66,47 @@ export default function App() {
       const saved = localStorage.getItem('insighte_policies');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed)) return parsed;
       }
     } catch {}
     return [...INITIAL_CONSULTANT_POLICIES, ...INITIAL_EMPLOYEE_POLICIES];
   });
 
-  const handleUpdatePolicies = (updated: PolicyCategory[]) => {
+  useEffect(() => {
+    let isCurrent = true;
+    fetch('/api/policies')
+      .then(async response => {
+        if (!response.ok) throw new Error('Could not load policy books from the server.');
+        return response.json();
+      })
+      .then((result: { policies?: PolicyCategory[] }) => {
+        if (!isCurrent || !Array.isArray(result.policies)) return;
+        setPolicies(result.policies);
+        localStorage.setItem('insighte_policies', JSON.stringify(result.policies));
+      })
+      .catch(error => console.warn('Could not load backend policies:', error));
+    return () => { isCurrent = false; };
+  }, []);
+
+  const handleUpdatePolicies = async (updated: PolicyCategory[]) => {
     setPolicies(updated);
     localStorage.setItem('insighte_policies', JSON.stringify(updated));
 
-    // Also sync with server in background
-    fetch('/api/policies/sync', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ policies: updated })
-    }).catch(err => console.warn('Could not sync with backend:', err));
+    try {
+      const response = await fetch('/api/policies/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ policies: updated })
+      });
+      const result = await response.json();
+      if (!response.ok || !Array.isArray(result.policies)) {
+        throw new Error(result.message || 'Could not save policies to the server.');
+      }
+      setPolicies(result.policies);
+      localStorage.setItem('insighte_policies', JSON.stringify(result.policies));
+    } catch (error) {
+      console.warn('Could not sync with backend:', error);
+    }
   };
 
   // Authenticated Role & View state:
@@ -249,7 +274,6 @@ export default function App() {
               setIsEmployeeModalOpen(true);
             }}
             onSelectCitation={handleSelectCitation}
-            activePolicies={policies}
           />
         )}
 

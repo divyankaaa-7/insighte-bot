@@ -1,7 +1,6 @@
 import express from 'express';
 import path from 'path';
 import { mkdir, readFile, writeFile, unlink } from 'fs/promises';
-import { existsSync } from 'fs';
 import { randomUUID } from 'crypto';
 import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
@@ -17,10 +16,49 @@ const PORT = process.env.PORT || 3000;
 const isProduction = process.env.NODE_ENV === 'production';
 const feedbackFilePath = path.resolve(process.cwd(), 'data', 'feedback.json');
 const policiesFilePath = path.resolve(process.cwd(), 'data', 'policies.json');
+const deletedPoliciesFilePath = path.resolve(process.cwd(), 'data', 'deleted-policies.json');
 const uploadsTmpDir = path.resolve(process.cwd(), 'data', 'uploads_tmp');
 const adminSessions = new Map<string, number>();
 const adminSessionDurationMs = 8 * 60 * 60 * 1000;
 let feedbackWriteQueue: Promise<void> = Promise.resolve();
+let policyWriteQueue: Promise<void> = Promise.resolve();
+
+interface DeletedPolicy {
+  id: string;
+  policy: PolicyCategory;
+  originalPolicyType: PolicyRole;
+  originalPageNumber: number;
+  originalIndex: number;
+  deletedAt: string;
+}
+
+function normalizePolicies(policies: PolicyCategory[]): PolicyCategory[] {
+  const indexed = policies.map((policy, index) => ({
+    policy: {
+      ...policy,
+      sourcePageNumber: Number.isFinite(policy.sourcePageNumber)
+        ? Number(policy.sourcePageNumber)
+        : policy.pageNumber
+    },
+    index
+  }));
+  const normalized: PolicyCategory[] = [];
+
+  for (const policyType of ['consultant', 'employee'] as const) {
+    indexed
+      .filter(({ policy }) => policy.policyType === policyType)
+      .sort((a, b) => a.policy.pageNumber - b.policy.pageNumber || a.index - b.index)
+      .forEach(({ policy }, index) => normalized.push({ ...policy, pageNumber: index + 1 }));
+  }
+
+  return normalized;
+}
+
+function queuePolicyWrite<T>(operation: () => Promise<T>): Promise<T> {
+  const result = policyWriteQueue.then(operation);
+  policyWriteQueue = result.then(() => undefined, () => undefined);
+  return result;
+}
 
 // ─── Multer: disk-based temp storage for uploaded files ────────────────────
 const upload = multer({
@@ -43,21 +81,38 @@ const upload = multer({
 });
 
 // ─── Policy disk persistence helpers ──────────────────────────────────────
-async function readPersistedPolicies(): Promise<PolicyCategory[]> {
+async function readPersistedPolicies(): Promise<PolicyCategory[] | null> {
   try {
-    if (!existsSync(policiesFilePath)) return [];
     const raw = await readFile(policiesFilePath, 'utf8');
     const parsed: unknown = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) return parsed as PolicyCategory[];
-  } catch {
-    // corrupted file — fall through to defaults
+    if (!Array.isArray(parsed)) throw new Error('Policy data file must contain an array.');
+    return parsed as PolicyCategory[];
+  } catch (error) {
+    if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') return null;
+    throw error;
   }
-  return [];
 }
 
 async function persistPolicies(policies: PolicyCategory[]): Promise<void> {
   await mkdir(path.dirname(policiesFilePath), { recursive: true });
   await writeFile(policiesFilePath, JSON.stringify(policies, null, 2), 'utf8');
+}
+
+async function readDeletedPolicies(): Promise<DeletedPolicy[]> {
+  try {
+    const raw = await readFile(deletedPoliciesFilePath, 'utf8');
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) throw new Error('Deleted policy data file must contain an array.');
+    return parsed as DeletedPolicy[];
+  } catch (error) {
+    if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') return [];
+    throw error;
+  }
+}
+
+async function persistDeletedPolicies(policies: DeletedPolicy[]): Promise<void> {
+  await mkdir(path.dirname(deletedPoliciesFilePath), { recursive: true });
+  await writeFile(deletedPoliciesFilePath, JSON.stringify(policies, null, 2), 'utf8');
 }
 
 // Safe delete of a temp file — suppresses errors so upload flow never breaks
@@ -115,17 +170,20 @@ let activePolicies: PolicyCategory[] = [
   ...INITIAL_CONSULTANT_POLICIES,
   ...INITIAL_EMPLOYEE_POLICIES
 ];
+let deletedPolicies: DeletedPolicy[] = [];
 
 // Load persisted policies from disk before server starts accepting requests
 // Persisted policies replace defaults entirely so admin edits survive restarts
 async function loadPersistedPoliciesIntoMemory(): Promise<void> {
   const persisted = await readPersistedPolicies();
-  if (persisted.length > 0) {
-    activePolicies = persisted;
+  if (persisted !== null) {
+    activePolicies = normalizePolicies(persisted);
     console.log(`Loaded ${persisted.length} policies from data/policies.json`);
   } else {
+    activePolicies = normalizePolicies(activePolicies);
     console.log(`No persisted policies found — using ${activePolicies.length} built-in defaults`);
   }
+  deletedPolicies = await readDeletedPolicies();
 }
 
 // Initialize Gemini SDK with User-Agent telemetry
@@ -150,6 +208,10 @@ app.get('/api/health', (req, res) => {
     activePolicyCount: activePolicies.length,
     timestamp: new Date().toISOString()
   });
+});
+
+app.get('/api/policies', (_req, res) => {
+  res.json({ policies: activePolicies });
 });
 
 // Employee validation endpoint
@@ -276,17 +338,166 @@ app.get('/api/admin/feedback', async (req, res) => {
 
 // Sync updated policies from Admin — also persists to disk
 app.post('/api/policies/sync', async (req, res) => {
+  if (!requireAdminSession(req, res)) return;
   const { policies } = req.body;
-  if (Array.isArray(policies) && policies.length > 0) {
-    activePolicies = policies;
-    try {
-      await persistPolicies(policies);
-    } catch (err) {
-      console.warn('Could not persist policies to disk:', err);
-    }
-    return res.json({ success: true, count: activePolicies.length });
+  if (!Array.isArray(policies) || policies.some((policy: PolicyCategory) =>
+    !policy || typeof policy.id !== 'string' || typeof policy.title !== 'string' ||
+    (policy.policyType !== 'consultant' && policy.policyType !== 'employee') ||
+    typeof policy.pageNumber !== 'number'
+  )) {
+    return res.status(400).json({ success: false, message: 'Invalid policies payload.' });
   }
-  return res.status(400).json({ success: false, message: 'Invalid policies payload' });
+
+  try {
+    await queuePolicyWrite(async () => {
+      const normalized = normalizePolicies(policies);
+      await persistPolicies(normalized);
+      activePolicies = normalized;
+    });
+    return res.json({ success: true, count: activePolicies.length, policies: activePolicies });
+  } catch (error) {
+    console.error('Could not persist policies to disk:', error);
+    return res.status(500).json({ success: false, message: 'Could not save policies.' });
+  }
+});
+
+app.get('/api/admin/deleted-policies', async (req, res) => {
+  if (!requireAdminSession(req, res)) return;
+  try {
+    return res.json({ deletedPolicies });
+  } catch (error) {
+    console.error('Could not load deleted policies:', error);
+    return res.status(500).json({ message: 'Could not load the Recycle Bin.' });
+  }
+});
+
+app.post('/api/admin/policies/delete', async (req, res) => {
+  if (!requireAdminSession(req, res)) return;
+  const ids = req.body?.ids;
+  if (!Array.isArray(ids) || ids.length === 0 || ids.some(id => typeof id !== 'string')) {
+    return res.status(400).json({ message: 'Select at least one policy to delete.' });
+  }
+
+  try {
+    await queuePolicyWrite(async () => {
+      const selectedIds = new Set<string>(ids);
+      const removed = activePolicies.filter(policy => selectedIds.has(policy.id));
+      if (removed.length !== selectedIds.size) throw new Error('One or more selected policies no longer exist.');
+
+      const nextDeleted = [
+        ...deletedPolicies,
+        ...removed.map(policy => ({
+          id: policy.id,
+          policy,
+          originalPolicyType: policy.policyType,
+          originalPageNumber: policy.sourcePageNumber ?? policy.pageNumber,
+          originalIndex: activePolicies
+            .filter(candidate => candidate.policyType === policy.policyType)
+            .sort((a, b) => a.pageNumber - b.pageNumber)
+            .findIndex(candidate => candidate.id === policy.id),
+          deletedAt: new Date().toISOString()
+        }))
+      ];
+      const nextActive = normalizePolicies(activePolicies.filter(policy => !selectedIds.has(policy.id)));
+      await Promise.all([persistPolicies(nextActive), persistDeletedPolicies(nextDeleted)]);
+      activePolicies = nextActive;
+      deletedPolicies = nextDeleted;
+    });
+    return res.json({ success: true, policies: activePolicies, deletedPolicies });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Could not delete policies.';
+    console.error('Could not move policies to Recycle Bin:', error);
+    return res.status(message.includes('no longer exist') ? 409 : 500).json({ message });
+  }
+});
+
+app.post('/api/admin/deleted-policies/restore', async (req, res) => {
+  if (!requireAdminSession(req, res)) return;
+  const ids = req.body?.ids;
+  if (!Array.isArray(ids) || ids.length === 0 || ids.some(id => typeof id !== 'string')) {
+    return res.status(400).json({ message: 'Select at least one deleted policy to restore.' });
+  }
+
+  try {
+    await queuePolicyWrite(async () => {
+      const selectedIds = new Set<string>(ids);
+      const restoring = deletedPolicies.filter(entry => selectedIds.has(entry.id));
+      if (restoring.length !== selectedIds.size) throw new Error('One or more selected policies are no longer in the Recycle Bin.');
+      if (restoring.some(entry => activePolicies.some(policy => policy.id === entry.id))) {
+        throw new Error('A selected policy already exists in its policy book and cannot be restored twice.');
+      }
+
+      const nextActive = [...activePolicies];
+      for (const policyType of ['consultant', 'employee'] as const) {
+        const group = restoring
+          .filter(entry => entry.originalPolicyType === policyType)
+          .sort((a, b) => a.originalIndex - b.originalIndex);
+        for (const entry of group) {
+          const positions = nextActive
+            .map((policy, index) => ({ policy, index }))
+            .filter(({ policy }) => policy.policyType === policyType);
+          const firstOtherBookIndex = nextActive.findIndex(policy => policy.policyType !== policyType);
+          const insertionBoundary = firstOtherBookIndex >= 0 ? firstOtherBookIndex : nextActive.length;
+          const insertAt = positions[Math.min(entry.originalIndex, positions.length)]?.index
+            ?? (positions.length ? positions[positions.length - 1].index + 1 : insertionBoundary);
+          nextActive.splice(insertAt, 0, {
+            ...entry.policy,
+            policyType,
+            sourcePageNumber: entry.originalPageNumber
+          });
+        }
+      }
+
+      const normalized = normalizePolicies(nextActive);
+      const nextDeleted = deletedPolicies.filter(entry => !selectedIds.has(entry.id));
+      await Promise.all([persistPolicies(normalized), persistDeletedPolicies(nextDeleted)]);
+      activePolicies = normalized;
+      deletedPolicies = nextDeleted;
+    });
+    return res.json({ success: true, policies: activePolicies, deletedPolicies });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Could not restore policies.';
+    console.error('Could not restore policies from Recycle Bin:', error);
+    return res.status(message.includes('cannot be restored') || message.includes('no longer') ? 409 : 500).json({ message });
+  }
+});
+
+app.post('/api/admin/deleted-policies/permanent-delete', async (req, res) => {
+  if (!requireAdminSession(req, res)) return;
+  const ids = req.body?.ids;
+  if (!Array.isArray(ids) || ids.length === 0 || ids.some(id => typeof id !== 'string')) {
+    return res.status(400).json({ message: 'Select at least one deleted policy to permanently delete.' });
+  }
+  try {
+    await queuePolicyWrite(async () => {
+      const selectedIds = new Set<string>(ids);
+      const nextDeleted = deletedPolicies.filter(entry => !selectedIds.has(entry.id));
+      if (deletedPolicies.length - nextDeleted.length !== selectedIds.size) {
+        throw new Error('One or more selected policies are no longer in the Recycle Bin.');
+      }
+      await persistDeletedPolicies(nextDeleted);
+      deletedPolicies = nextDeleted;
+    });
+    return res.json({ success: true, deletedPolicies });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Could not permanently delete policies.';
+    console.error('Could not permanently delete policies:', error);
+    return res.status(409).json({ message });
+  }
+});
+
+app.post('/api/admin/deleted-policies/empty', async (req, res) => {
+  if (!requireAdminSession(req, res)) return;
+  try {
+    await queuePolicyWrite(async () => {
+      await persistDeletedPolicies([]);
+      deletedPolicies = [];
+    });
+    return res.json({ success: true, deletedPolicies });
+  } catch (error) {
+    console.error('Could not empty Recycle Bin:', error);
+    return res.status(500).json({ message: 'Could not empty the Recycle Bin.' });
+  }
 });
 
 // ─── Upload: extract text from PDF / DOCX / TXT ───────────────────────────
@@ -770,22 +981,18 @@ app.post('/api/chat/ask', async (req, res) => {
     const {
       query,
       role = 'consultant',
-      employeeId = '',
-      clientPolicies = null
+      employeeId = ''
     }: {
       query: string;
       role: PolicyRole | 'admin';
       employeeId?: string;
-      clientPolicies?: PolicyCategory[] | null;
     } = req.body;
 
     if (!query || typeof query !== 'string' || !query.trim()) {
       return res.status(400).json({ error: 'Query is required.' });
     }
 
-    const currentPolicies = Array.isArray(clientPolicies) && clientPolicies.length > 0
-      ? clientPolicies
-      : activePolicies;
+    const currentPolicies = activePolicies;
 
     const trimmedQuery = query.trim();
 
@@ -828,7 +1035,7 @@ app.post('/api/chat/ask', async (req, res) => {
     const { matchedCategories, citations } = retrievePolicyContext(trimmedQuery, currentPolicies, retrievalRole);
 
     const contextText = matchedCategories.map(cat => (
-      `=== [Page ${cat.pageNumber}] CATEGORY: ${cat.title} (${cat.policyType.toUpperCase()} POLICY) ===\nSUMMARY: ${cat.summary}\nFULL TEXT:\n${cat.content}\n`
+      `=== [Policy P.${cat.pageNumber} | Original page ${cat.sourcePageNumber ?? cat.pageNumber}] CATEGORY: ${cat.title} (${cat.policyType.toUpperCase()} POLICY) ===\nSUMMARY: ${cat.summary}\nFULL TEXT:\n${cat.content}\n`
     )).join('\n\n');
 
     // 5. Generate Answer via Gemini API with fast timeout & instant local fallback

@@ -22,7 +22,7 @@ import {
   ThumbsDown,
   MessageSquareText
 } from 'lucide-react';
-import { ChatMessage, PolicyCategory, PolicyCitation, PolicyRole } from '../../types';
+import { ChatMessage, PolicyCitation, PolicyRole } from '../../types';
 import { exportChatToCSV, exportChatToPDF, shareToWhatsApp, shareViaEmail, copyTranscript } from '../../utils/exportChat';
 
 interface ChatContainerProps {
@@ -33,7 +33,6 @@ interface ChatContainerProps {
   onRoleChange: (role: PolicyRole | 'admin') => void;
   onOpenEmployeeModal: (msg?: string) => void;
   onSelectCitation: (citation: PolicyCitation) => void;
-  activePolicies: PolicyCategory[];
 }
 
 const getInitialWelcomeMessage = (role: PolicyRole | 'admin', employeeId: string): ChatMessage => {
@@ -86,8 +85,7 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
   isEmployeeVerified,
   onRoleChange,
   onOpenEmployeeModal,
-  onSelectCitation,
-  activePolicies
+  onSelectCitation
 }) => {
   const [resetKey, setResetKey] = useState(0);
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
@@ -199,7 +197,6 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
           query,
           role: responseRole,
           employeeId: (isEmployeeVerified || responseRole === 'employee' || responseRole === 'admin') ? employeeId : '',
-          clientPolicies: activePolicies
         })
       });
 
