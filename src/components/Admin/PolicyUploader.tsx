@@ -412,7 +412,7 @@ export const PolicyUploader: React.FC<PolicyUploaderProps> = ({
                 {wordCount.toLocaleString()} words · {extractedText.length.toLocaleString()} chars
                 {extractedText.length > 85000 ? (
                   <span className="ml-2 text-emerald-600 dark:text-emerald-400 font-medium">
-                    (Document will be analyzed across {Math.ceil(extractedText.length / 82000)} passes to protect your Gemini quota)
+                    (Large documents are split into sections and analyzed two at a time)
                   </span>
                 ) : (
                   <span className="ml-2 text-emerald-600 dark:text-emerald-400 font-medium">

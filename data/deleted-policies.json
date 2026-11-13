@@ -1,0 +1,429 @@
+[
+  {
+    "id": "emp-leave-01",
+    "policy": {
+      "id": "emp-leave-01",
+      "title": "Employee Leave, Paid Time Off & Attendance Protocol",
+      "policyType": "employee",
+      "pageNumber": 1,
+      "lastUpdated": "2025-01-20",
+      "summary": "Permanent employee paid leave quota (18 earned leaves, 12 casual/sick leaves), maternity/paternity policy, HRMS portal check-in, and compensatory off.",
+      "content": "INSIGHTE EMPLOYEE SERVICE MANUAL - SECTION 1: LEAVE & ATTENDANCE\nPage 1\n\n1.1 Annual Leave Quota for Permanent Employees\nPermanent full-time employees at Insighte (Clinical Supervisors, Core Shadow Teachers, Special Ed Coordinators, Operations Staff) are entitled to:\n- Earned Leave (EL): 18 working days per financial year (credited at 1.5 days per completed month). Up to 10 unused ELs may be carried forward.\n- Casual & Sick Leave (CL/SL): 12 days per annum (credited at 1 day per month). Unused CL/SL lapses at financial year-end.\n- Bereavement Leave: Up to 5 consecutive paid days for immediate family members.\n\n1.2 Leave Approval Workflow\n- Leaves exceeding three (3) consecutive days require approval from the Department Head at least seven (7) days prior via the Insighte HRMS portal.\n- Sick leave exceeding two (2) days requires a valid medical certificate from a registered medical practitioner upon resuming duty.\n\n1.3 Maternity & Paternity Benefits\n- Female employees with at least 80 days of service in the preceding 12 months are entitled to twenty-six (26) weeks of fully paid Maternity Leave in compliance with the Maternity Benefit Act.\n- Male employees are entitled to ten (10) consecutive working days of paid Paternity Leave within six months of child birth or adoption.\n\n1.4 Working Hours and Daily Check-in\n- Standard core hours are 08:30 AM to 05:00 PM Monday through Friday. Daily attendance must be marked via the biometric or geo-fenced mobile HRMS application.",
+      "keywords": [
+        "leave",
+        "earned leave",
+        "casual leave",
+        "sick leave",
+        "maternity",
+        "paternity",
+        "hrms",
+        "quota",
+        "paid time off",
+        "attendance",
+        "working hours"
+      ],
+      "sourcePageNumber": 1
+    },
+    "originalPolicyType": "employee",
+    "originalPageNumber": 1,
+    "originalIndex": 0,
+    "deletedAt": "2026-11-12T18:55:10.860Z"
+  },
+  {
+    "id": "emp-posh-02",
+    "policy": {
+      "id": "emp-posh-02",
+      "title": "Employee Workplace Harassment, POSH & Anti-Bullying Protocol",
+      "policyType": "employee",
+      "pageNumber": 2,
+      "lastUpdated": "2025-01-20",
+      "summary": "Statutory compliance under POSH Act 2013, Internal Committee structure, anti-retaliation provisions, 90-day enquiry mandate, and anonymous hotline.",
+      "content": "INSIGHTE EMPLOYEE SERVICE MANUAL - SECTION 2: POSH & WORKPLACE DIGNITY\nPage 2\n\n2.1 Institutional Commitment to Safe Workplace\nInsighte strictly prohibits sexual harassment, gender discrimination, verbal harassment, and hostile workplace environment. This policy governs all internal employees, managers, directors, and client interface.\n\n2.2 Composition of the Internal Committee (IC)\nIn accordance with the Sexual Harassment of Women at Workplace Act 2013:\n- Presiding Officer: Senior female manager.\n- Two internal members committed to gender equality.\n- One external member from an independent non-governmental organization (NGO) specializing in women's rights and child welfare.\n\n2.3 Complaint Lodging & 90-Day Investigation Timeline\n- Written complaints may be submitted to ic@insighte.in or directly to any IC member within three (3) months of the incident.\n- Conciliation may be explored upon the complainant's written request without monetary settlement.\n- Formal inquiry must be completed within ninety (90) calendar days with full confidentiality. Both parties are guaranteed fair hearing without legal representation.\n\n2.4 Retaliation Protection & Whistleblower Shield\n- Any attempt to intimidate, demote, or ostracize an employee for filing a complaint or participating as a witness results in immediate disciplinary dismissal.",
+      "keywords": [
+        "posh",
+        "harassment",
+        "internal committee",
+        "sexual harassment",
+        "investigation",
+        "90 days",
+        "whistleblower",
+        "anti-bullying",
+        "retaliation"
+      ],
+      "sourcePageNumber": 2
+    },
+    "originalPolicyType": "employee",
+    "originalPageNumber": 2,
+    "originalIndex": 1,
+    "deletedAt": "2026-11-12T18:55:10.860Z"
+  },
+  {
+    "id": "emp-clinical-03",
+    "policy": {
+      "id": "emp-clinical-03",
+      "title": "Clinical Standards, IEP Audits & Shadow Teacher Supervision",
+      "policyType": "employee",
+      "pageNumber": 3,
+      "lastUpdated": "2025-01-20",
+      "summary": "Supervisory duties for internal clinical leads, bi-weekly IEP goal auditing, parent progress conferences, and multidisciplinary team coordination.",
+      "content": "INSIGHTE EMPLOYEE SERVICE MANUAL - SECTION 3: CLINICAL STANDARDS & SUPERVISION\nPage 3\n\n3.1 Role of Clinical Supervisors & Case Managers\nPermanent clinical employees oversee field shadow teachers across partner schools. Each supervisor is responsible for maintaining quality of Individualized Education Plans (IEPs) for up to 15 assigned students.\n\n3.2 Mandatory Bi-Weekly Classroom Audits\n- Supervisors must conduct on-site classroom observations every two weeks for each assigned student.\n- The audit assesses prompt fading efficacy, sensory accommodation accuracy, and mainstream teacher rapport. Audit reports must be filed in the Clinical Management System within 24 hours.\n\n3.3 Tri-Monthly Parent IEP Review Conferences\n- Employees must coordinate quarterly formal IEP reviews with the child's parents, developmental pediatrician, occupational therapist, and school special educator.\n- Target mastery metrics must be presented using quantitative behavioral tracking data (e.g., reduction in self-stimulatory disruptions, increase in peer social interactions).",
+      "keywords": [
+        "clinical",
+        "iep",
+        "supervision",
+        "shadow teacher",
+        "audit",
+        "case manager",
+        "parent review",
+        "pediatrician",
+        "behavioral tracking"
+      ],
+      "sourcePageNumber": 3
+    },
+    "originalPolicyType": "employee",
+    "originalPageNumber": 3,
+    "originalIndex": 2,
+    "deletedAt": "2026-11-12T18:55:10.860Z"
+  },
+  {
+    "id": "emp-safeguarding-04",
+    "policy": {
+      "id": "emp-safeguarding-04",
+      "title": "Institutional Child Safeguarding, POCSO & Background Verification",
+      "policyType": "employee",
+      "pageNumber": 4,
+      "lastUpdated": "2025-01-20",
+      "summary": "Zero tolerance for child abuse, mandatory police verification, continuous child psychological safety, and instant emergency escalation.",
+      "content": "INSIGHTE EMPLOYEE SERVICE MANUAL - SECTION 4: CHILD SAFEGUARDING & POCSO\nPage 4\n\n4.1 Mandatory Police & Background Verification\n- Every employee working with children with special needs undergoes rigorous 7-point background checks, including criminal record check, police verification, identity authentication, and past employer reference audits.\n\n4.2 Mandatory Reporting under POCSO Act\n- Employees are designated as mandatory reporters under the Protection of Children from Sexual Offences (POCSO) Act.\n- If an employee observes signs of physical trauma, unexplained bruises, behavioral withdrawal, or disclosure of sexual abuse:\n  1. Immediately notify the Insighte Child Safeguarding Officer (CSO) within one (1) hour.\n  2. The CSO will file an official report with the local police / Child Welfare Committee (CWC) within twenty-four (24) hours as required by statutory law.\n  3. No internal informal resolution is permitted.\n\n4.3 Positive Behavioral Intervention Support (PBIS)\n- All employee interventions must follow affirmative, evidence-based PBIS principles. Restraint is strictly forbidden except to prevent immediate life-threatening physical injury.",
+      "keywords": [
+        "safeguarding",
+        "pocso",
+        "child abuse",
+        "police verification",
+        "cwc",
+        "child safety",
+        "background check",
+        "pbis",
+        "restraint"
+      ],
+      "sourcePageNumber": 4
+    },
+    "originalPolicyType": "employee",
+    "originalPageNumber": 4,
+    "originalIndex": 3,
+    "deletedAt": "2026-11-12T18:55:10.860Z"
+  },
+  {
+    "id": "emp-compensation-05",
+    "policy": {
+      "id": "emp-compensation-05",
+      "title": "Salary, Appraisals, Provident Fund & Health Benefits",
+      "policyType": "employee",
+      "pageNumber": 5,
+      "lastUpdated": "2025-01-20",
+      "summary": "Monthly payroll on 1st, Employee Provident Fund (EPF), ESI, group health insurance coverage up to ₹5 Lakhs, and annual performance appraisal cycle.",
+      "content": "INSIGHTE EMPLOYEE SERVICE MANUAL - SECTION 5: COMPENSATION & BENEFITS\nPage 5\n\n5.1 Monthly Payroll Disbursement\n- Employee salaries are disbursed directly into employee bank accounts on the 1st day of each calendar month (or the preceding working day if the 1st is a public holiday).\n- Digital payslips with itemized deductions are generated via the HRMS portal on the date of credit.\n\n5.2 Statutory Provident Fund (EPF) and ESI\n- Eligible employees are enrolled under the Employees' Provident Funds and Miscellaneous Provisions Act, 1952. Insighte matches employee contribution at 12% of basic wage up to statutory limits.\n- Employee State Insurance (ESI) coverage applies as per statutory salary thresholds.\n\n5.3 Comprehensive Group Health & Term Insurance\n- All full-time employees and their dependents (spouse and up to two children) are covered under Insighte Group Health Insurance with a sum insured of ₹5,00,000 (Five Lakh Rupees).\n- Cashless hospitalization across network hospitals, pre-existing condition coverage after 30 days, and corporate OPD wellness consultations.\n\n5.4 Annual Performance Appraisal Cycle\n- Appraisals are conducted annually in April based on OKR achievements, parent satisfaction surveys, school feedback, and clinical audit performance.\n- Merit increments and career progression tracks (e.g., Junior Shadow Educator -> Senior Case Manager -> Regional Clinical Lead) take effect from May 1st.",
+      "keywords": [
+        "salary",
+        "compensation",
+        "payroll",
+        "pf",
+        "provident fund",
+        "esi",
+        "insurance",
+        "health insurance",
+        "appraisal",
+        "increment",
+        "benefits"
+      ],
+      "sourcePageNumber": 5
+    },
+    "originalPolicyType": "employee",
+    "originalPageNumber": 5,
+    "originalIndex": 4,
+    "deletedAt": "2026-11-12T18:55:10.860Z"
+  },
+  {
+    "id": "emp-conduct-06",
+    "policy": {
+      "id": "emp-conduct-06",
+      "title": "Workplace Ethics, Non-Compete & Social Media Standards",
+      "policyType": "employee",
+      "pageNumber": 6,
+      "lastUpdated": "2025-01-20",
+      "summary": "Non-compete covenant during and 12 months post-employment, anti-poaching of client schools, and professional digital conduct.",
+      "content": "INSIGHTE EMPLOYEE SERVICE MANUAL - SECTION 6: WORKPLACE ETHICS & NON-COMPETE\nPage 6\n\n6.1 Non-Compete and Non-Solicitation Covenant\n- During employment and for a period of twelve (12) months following separation, employees agree not to directly solicit, provide shadow teaching services to, or enter private contracts with any family or school that was an active client of Insighte during their tenure.\n- Non-poaching of colleagues: Employees shall not induce or encourage fellow Insighte team members to join competing organizations.\n\n6.2 Conflict of Interest\n- Full-time employees are prohibited from engaging in moonlighting, private therapy practice, or concurrent employment during their tenure at Insighte without prior written approval from the CEO.\n\n6.3 Social Media & Brand Integrity\n- Employees representing Insighte must not publish defamatory remarks regarding partner schools, colleagues, or parents.\n- Media inquiries regarding inclusive education cases must be directed to the Insighte Public Relations desk at media@insighte.in.",
+      "keywords": [
+        "non-compete",
+        "ethics",
+        "solicitation",
+        "moonlighting",
+        "conflict of interest",
+        "social media",
+        "confidentiality",
+        "poaching"
+      ],
+      "sourcePageNumber": 6
+    },
+    "originalPolicyType": "employee",
+    "originalPageNumber": 6,
+    "originalIndex": 5,
+    "deletedAt": "2026-11-12T18:55:10.860Z"
+  },
+  {
+    "id": "emp-grievance-07",
+    "policy": {
+      "id": "emp-grievance-07",
+      "title": "Employee Grievance Redressal & Separation Policy",
+      "policyType": "employee",
+      "pageNumber": 7,
+      "lastUpdated": "2025-01-20",
+      "summary": "Three-tiered internal grievance mechanism, 30-day notice period for permanent staff, exit clearance, and gratuity eligibility.",
+      "content": "INSIGHTE EMPLOYEE SERVICE MANUAL - SECTION 7: GRIEVANCE & SEPARATION\nPage 7\n\n7.1 Three-Tiered Internal Grievance Framework\n1. Step 1 (Informal Resolution): Discuss grievance with immediate Reporting Manager. Resolution targeted within five (5) working days.\n2. Step 2 (Formal HR Escalation): Submit written complaint to Head of Human Resources (hr@insighte.in). HR will conduct an inquiry and issue findings within ten (10) working days.\n3. Step 3 (Executive Appellate Review): If dissatisfied, appeal to the Executive Grievance Board (comprising COO and external advisor). The Board's decision is final and binding.\n\n7.2 Resignation & Notice Period (30 Days Mandatory)\n- Permanent employees must serve a minimum of thirty (30) days notice upon resignation.\n- During this period, full knowledge transfer, student IEP transition reports, and handover of institution devices/data must be completed.\n- Notice buyout is at the sole discretion of company management.\n\n7.3 Final Settlement & Gratuity\n- Full and final settlement (FnF), including encashment of eligible earned leaves, is processed within thirty (30) working days following the last working day.\n- Gratuity is paid in accordance with the Payment of Gratuity Act, 1972 to employees who have completed at least five (5) continuous years of service.",
+      "keywords": [
+        "grievance",
+        "separation",
+        "resignation",
+        "notice period",
+        "30 days",
+        "hr",
+        "gratuity",
+        "settlement",
+        "exit",
+        "handover"
+      ],
+      "sourcePageNumber": 7
+    },
+    "originalPolicyType": "employee",
+    "originalPageNumber": 7,
+    "originalIndex": 6,
+    "deletedAt": "2026-11-12T18:55:10.860Z"
+  },
+  {
+    "id": "upload-employee-1794510045212-0",
+    "policy": {
+      "id": "upload-employee-1794510045212-0",
+      "title": "Recruitment & Onboarding Policy",
+      "policyType": "employee",
+      "pageNumber": 1,
+      "sourcePageNumber": 2,
+      "lastUpdated": "2026-11-12",
+      "summary": "Outlines the selection process, background and reference checks, offer issuance, client mapping, onboarding requirements, mandatory training, and initial mentorship for new consultants.",
+      "content": "Candidates undergo screening, interviews, and reference checks. Successful applicants receive a Provisional Offer Letter and Consultant Agreement which must be signed within 7 days. Consultants are mapped to clients based on location and needs. Onboarding includes documentation submission, NCAHP portal registration, initial training (35 hours), and alignment with company values. An Individualized Education Plan (IEP) is developed after 4 weeks and reviewed every 6 months. Mentors provide hands-on guidance during the initial 6-month probationary period.",
+      "keywords": [
+        "recruitment",
+        "onboarding",
+        "interview",
+        "contract",
+        "training",
+        "iep",
+        "mentorship"
+      ]
+    },
+    "originalPolicyType": "employee",
+    "originalPageNumber": 2,
+    "originalIndex": 0,
+    "deletedAt": "2026-11-13T15:33:54.094Z"
+  },
+  {
+    "id": "upload-employee-1794510045213-1",
+    "policy": {
+      "id": "upload-employee-1794510045213-1",
+      "title": "Employment Terms & Contracts Policy",
+      "policyType": "employee",
+      "pageNumber": 2,
+      "sourcePageNumber": 3,
+      "lastUpdated": "2026-11-12",
+      "summary": "Governs the contractual nature of consultant engagements, service scope, probation periods, non-disclosure agreements, and non-compete clauses.",
+      "content": "Consultants are engaged under independent Consultant Agreements rather than as permanent employees. The standard engagement lasts 11-12 months. The first 6 months serve as a probationary period where contracts can be terminated with simplified notice. Consultants must sign a Non-Disclosure Agreement (NDA) protecting client and company data, and adhere to non-solicitation rules. Changes to terms require formal written addendums.",
+      "keywords": [
+        "contract",
+        "probation",
+        "nda",
+        "confidentiality",
+        "non-compete",
+        "scope of work"
+      ]
+    },
+    "originalPolicyType": "employee",
+    "originalPageNumber": 3,
+    "originalIndex": 1,
+    "deletedAt": "2026-11-13T15:33:54.094Z"
+  },
+  {
+    "id": "upload-employee-1794510045213-2",
+    "policy": {
+      "id": "upload-employee-1794510045213-2",
+      "title": "Work Hours & Attendance Policy",
+      "policyType": "employee",
+      "pageNumber": 3,
+      "sourcePageNumber": 4,
+      "lastUpdated": "2026-11-12",
+      "summary": "Defines working days, standard hours, punctuality expectations, child absence protocols, and attendance tracking mechanisms for consultants.",
+      "content": "Working days follow assigned client or school schedules, generally Monday to Friday between 8:00 AM and 6:00 PM. Attendance and session logs must be accurately recorded on the InsighteCase App. On child absence days, consultants must attend the 10:30 AM Child Absence Meeting and complete assigned service-continuity tasks to mark the day present. Lateness and absences must be communicated immediately to clients and reporting mentors.",
+      "keywords": [
+        "attendance",
+        "work hours",
+        "punctuality",
+        "child absence",
+        "session logs",
+        "scheduling"
+      ]
+    },
+    "originalPolicyType": "employee",
+    "originalPageNumber": 4,
+    "originalIndex": 2,
+    "deletedAt": "2026-11-13T15:33:54.094Z"
+  },
+  {
+    "id": "upload-employee-1794510045213-3",
+    "policy": {
+      "id": "upload-employee-1794510045213-3",
+      "title": "Leave & Holiday Policy",
+      "policyType": "employee",
+      "pageNumber": 4,
+      "sourcePageNumber": 5,
+      "lastUpdated": "2026-11-12",
+      "summary": "Outlines the leave credit accumulation system, application procedures, medical leave rules, school holiday adjustments, and retainer guidelines during long breaks.",
+      "content": "Consultants earn leave credits at the start of each month or after 30 completed working days, which reset on January 1st and cannot be carried forward. Planned leaves of 3+ consecutive days require 7 days' advance notice via the InsighteCase Portal. Medical leave exceeding 3 days requires a valid medical certificate. No paid leave is available during notice periods or transition phases. Retainer arrangements provide 50% fees during extended child breaks exceeding 15 days.",
+      "keywords": [
+        "leave policy",
+        "leave credits",
+        "portal",
+        "medical leave",
+        "holidays",
+        "retainer"
+      ]
+    },
+    "originalPolicyType": "employee",
+    "originalPageNumber": 5,
+    "originalIndex": 3,
+    "deletedAt": "2026-11-13T15:33:54.094Z"
+  },
+  {
+    "id": "upload-employee-1794510045213-4",
+    "policy": {
+      "id": "upload-employee-1794510045213-4",
+      "title": "Compensation & Payment Policy",
+      "policyType": "employee",
+      "pageNumber": 5,
+      "sourcePageNumber": 6,
+      "lastUpdated": "2026-11-12",
+      "summary": "Details consultant fee structures, invoice submission timelines, monthly payment cycles, statutory tax deductions, and expense reimbursement guidelines.",
+      "content": "Compensation is structured as a fixed monthly fee or stipend. Consultants must submit monthly invoices and verify attendance on the InsighteCase App by the 27th of each month. Payouts are disbursed by the 7th of the following month, subject to a 10% TDS deduction for PAN holders. Provident Fund (PF) and ESI are not applicable. Reimbursements for travel, meals, or training must be pre-approved, supported by GST-compliant invoices, and submitted within 7 days.",
+      "keywords": [
+        "compensation",
+        "fees",
+        "invoicing",
+        "payroll",
+        "tds",
+        "reimbursements"
+      ]
+    },
+    "originalPolicyType": "employee",
+    "originalPageNumber": 6,
+    "originalIndex": 4,
+    "deletedAt": "2026-11-13T15:33:54.094Z"
+  },
+  {
+    "id": "upload-employee-1794510045213-5",
+    "policy": {
+      "id": "upload-employee-1794510045213-5",
+      "title": "Performance Management & Development Policy",
+      "policyType": "employee",
+      "pageNumber": 6,
+      "sourcePageNumber": 7,
+      "lastUpdated": "2026-11-12",
+      "summary": "Establishes periodic performance reviews, mentor evaluations, career growth paths, training frameworks, and report submission penalties.",
+      "content": "Consultants undergo regular performance evaluations by Case Managers and Mentors based on session quality, reporting timeliness, and values adherence. Mentors provide weekly supervision. Failure to submit reports on time incurs a ₹500 penalty and holds payouts. Career progression moves from Assistant Psychologist to Psychologist, Mentor, and Senior Roles. Performance Improvement Plans (PIPs) are implemented for struggling consultants.",
+      "keywords": [
+        "performance management",
+        "evaluations",
+        "mentorship",
+        "career growth",
+        "training",
+        "penalties"
+      ]
+    },
+    "originalPolicyType": "employee",
+    "originalPageNumber": 7,
+    "originalIndex": 5,
+    "deletedAt": "2026-11-13T15:33:54.094Z"
+  },
+  {
+    "id": "upload-employee-1794510045213-6",
+    "policy": {
+      "id": "upload-employee-1794510045213-6",
+      "title": "Conduct, Confidentiality & Safety Policy",
+      "policyType": "employee",
+      "pageNumber": 7,
+      "sourcePageNumber": 8,
+      "lastUpdated": "2026-11-12",
+      "summary": "Enforces standards of professional behavior, dress codes, client confidentiality, Child Protection Policy (CPP), POSH compliance, and safety protocols.",
+      "content": "Consultants must maintain professional boundaries, wear ID badges, and dress appropriately. Strict client confidentiality and data protection rules apply under NDA. Insighte maintains a zero-tolerance policy for sexual harassment under POSH and strictly enforces the Child Protection Policy prohibiting corporal punishment. Substance abuse or unauthorized social media postings regarding clients are grounds for immediate termination.",
+      "keywords": [
+        "conduct",
+        "ethics",
+        "confidentiality",
+        "child protection",
+        "posh",
+        "safety",
+        "harassment"
+      ]
+    },
+    "originalPolicyType": "employee",
+    "originalPageNumber": 8,
+    "originalIndex": 6,
+    "deletedAt": "2026-11-13T15:33:54.094Z"
+  },
+  {
+    "id": "upload-employee-1794510045213-7",
+    "policy": {
+      "id": "upload-employee-1794510045213-7",
+      "title": "Grievance Redressal & Support Policy",
+      "policyType": "employee",
+      "pageNumber": 8,
+      "sourcePageNumber": 9,
+      "lastUpdated": "2026-11-12",
+      "summary": "Provides channels for reporting workplace concerns, weekly check-ins, escalation matrices, conflict resolution procedures, and personal well-being support.",
+      "content": "Mentors serve as the primary point of contact for day-to-day issues, while formal grievances are submitted in writing to HR. Weekly Friday meetings and one-on-ones facilitate peer support and operational communication. Whistleblower protections ensure no retaliation for raising bona fide concerns. Clear escalation paths exist up to senior management and the Internal Complaints Committee for harassment.",
+      "keywords": [
+        "grievance",
+        "support",
+        "escalation",
+        "conflict resolution",
+        "well-being",
+        "whistleblower"
+      ]
+    },
+    "originalPolicyType": "employee",
+    "originalPageNumber": 9,
+    "originalIndex": 7,
+    "deletedAt": "2026-11-13T15:33:54.094Z"
+  },
+  {
+    "id": "upload-employee-1794510045213-8",
+    "policy": {
+      "id": "upload-employee-1794510045213-8",
+      "title": "Separation & Termination Policy",
+      "policyType": "employee",
+      "pageNumber": 9,
+      "sourcePageNumber": 10,
+      "lastUpdated": "2026-11-12",
+      "summary": "Outlines rules for contract completion, resignations requiring 60 days' notice, handover processes, exit clearances, and termination with or without cause.",
+      "content": "Consultants resigning before contract completion must provide a mandatory 60-day written notice or pay compensation for unserved months. During notice, 85% of fees are paid, with 15% withheld pending handover completion and asset return. The company may terminate contracts with 7 days' notice without cause, or immediately with cause for gross misconduct, breach of policy, or job abandonment.",
+      "keywords": [
+        "separation",
+        "termination",
+        "resignation",
+        "notice period",
+        "handover",
+        "experience letter"
+      ]
+    },
+    "originalPolicyType": "employee",
+    "originalPageNumber": 10,
+    "originalIndex": 8,
+    "deletedAt": "2026-11-13T15:33:54.094Z"
+  }
+]

@@ -804,7 +804,7 @@ app.post('/api/admin/analyze-policy', async (req, res) => {
 
   isDocumentAnalysisInProgress = true;
   try {
-    // Split document into macro-sections to minimize API calls (uses 1 to 3 calls max instead of 14-21)
+    // Split large documents into manageable sections before sending them to Gemini.
     const chunks = splitTextIntoChunks(text.trim(), 85000, 3000);
     const allRawCategories: any[] = [];
     let failedChunks = 0;
@@ -812,11 +812,14 @@ app.post('/api/admin/analyze-policy', async (req, res) => {
     let quotaExceeded = false;
     let quotaErrorMessage = '';
 
-    for (let i = 0; i < chunks.length; i++) {
-      const chunk = chunks[i];
-      const partHeader = chunks.length > 1 ? ` (Part ${i + 1} of ${chunks.length})` : '';
+    const analysisConcurrency = 2;
+    for (let batchStart = 0; batchStart < chunks.length; batchStart += analysisConcurrency) {
+      const batchResults: { categoryList: any[]; error: any | null }[] = await Promise.all(
+        chunks.slice(batchStart, batchStart + analysisConcurrency).map(async (chunk, offset) => {
+          const i = batchStart + offset;
+          const partHeader = chunks.length > 1 ? ` (Part ${i + 1} of ${chunks.length})` : '';
 
-      const analysisPrompt = `You are an expert HR policy analyst for "Insighte" (Child Development & Inclusive Education).
+          const analysisPrompt = `You are an expert HR policy analyst for "Insighte" (Child Development & Inclusive Education).
 
 Your task: Read the following policy document text${partHeader} and extract distinct policy categories from it.
 
@@ -838,72 +841,78 @@ Rules:
 DOCUMENT TEXT:
 ${chunk}`;
 
-      try {
-        console.log(`[Policy AI] Analyzing section ${i + 1}/${chunks.length} (${chunk.length} chars, quota-optimized)...`);
-        const chunkStart = Date.now();
-        let rawJson = '';
-
         try {
-          // Primary: ultra-fast gemini-3.5-flash-lite
-          const geminiResponse = await ai.models.generateContent({
-            model: 'gemini-3.5-flash-lite',
-            contents: analysisPrompt,
-            config: {
-              temperature: 0.1,
-              responseMimeType: 'application/json'
-            }
-          });
-          rawJson = (geminiResponse.text || '').trim();
-        } catch (liteErr: any) {
-          if (isGeminiQuotaError(liteErr)) throw liteErr;
-          console.warn(`[Policy AI] Fast model unavailable on section ${i + 1}, retrying with gemini-3.8-flash (low thinking):`, liteErr?.message || liteErr);
-          const fallbackResponse = await ai.models.generateContent({
-            model: 'gemini-3.8-flash',
-            contents: analysisPrompt,
-            config: {
-              temperature: 0.1,
-              responseMimeType: 'application/json',
-              thinkingConfig: {
-                thinkingLevel: 'low' as any
+          console.log(`[Policy AI] Analyzing section ${i + 1}/${chunks.length} (${chunk.length} chars)...`);
+          const chunkStart = Date.now();
+          let rawJson = '';
+
+          try {
+            // Primary: ultra-fast gemini-3.5-flash-lite
+            const geminiResponse = await ai.models.generateContent({
+              model: 'gemini-3.5-flash-lite',
+              contents: analysisPrompt,
+              config: {
+                temperature: 0.1,
+                responseMimeType: 'application/json'
               }
-            }
-          });
-          rawJson = (fallbackResponse.text || '').trim();
-        }
-
-        const parsed = extractJsonFromModelResponse(rawJson);
-
-        let categoryList: any[] = [];
-        if (Array.isArray(parsed)) {
-          categoryList = parsed;
-        } else if (parsed && typeof parsed === 'object') {
-          const arrayVal = Object.values(parsed).find(v => Array.isArray(v));
-          if (Array.isArray(arrayVal)) {
-            categoryList = arrayVal;
+            });
+            rawJson = (geminiResponse.text || '').trim();
+          } catch (liteErr: any) {
+            if (isGeminiQuotaError(liteErr)) throw liteErr;
+            console.warn(`[Policy AI] Fast model unavailable on section ${i + 1}, retrying with gemini-3.8-flash (low thinking):`, liteErr?.message || liteErr);
+            const fallbackResponse = await ai.models.generateContent({
+              model: 'gemini-3.8-flash',
+              contents: analysisPrompt,
+              config: {
+                temperature: 0.1,
+                responseMimeType: 'application/json',
+                thinkingConfig: {
+                  thinkingLevel: 'low' as any
+                }
+              }
+            });
+            rawJson = (fallbackResponse.text || '').trim();
           }
-        }
 
-        const elapsedSec = ((Date.now() - chunkStart) / 1000).toFixed(1);
-        console.log(`[Policy AI] Section ${i + 1}/${chunks.length} extracted ${categoryList.length} categories in ${elapsedSec}s.`);
-        if (categoryList.length > 0) {
-          allRawCategories.push(...categoryList);
-        }
+          const parsed = extractJsonFromModelResponse(rawJson);
 
-        // Safety pause between sections to stay comfortably within rate limits
-        if (i < chunks.length - 1) {
-          await new Promise(r => setTimeout(r, 1500));
+          let categoryList: any[] = [];
+          if (Array.isArray(parsed)) {
+            categoryList = parsed;
+          } else if (parsed && typeof parsed === 'object') {
+            const arrayVal = Object.values(parsed).find(v => Array.isArray(v));
+            if (Array.isArray(arrayVal)) {
+              categoryList = arrayVal;
+            }
+          }
+
+          const elapsedSec = ((Date.now() - chunkStart) / 1000).toFixed(1);
+          console.log(`[Policy AI] Section ${i + 1}/${chunks.length} extracted ${categoryList.length} categories in ${elapsedSec}s.`);
+          return { categoryList, error: null };
+        } catch (err: any) {
+          console.error(`[Policy AI] Error on chunk ${i + 1}/${chunks.length}:`, err);
+          return { categoryList: [], error: err };
         }
-      } catch (err: any) {
-        console.error(`[Policy AI] Error on chunk ${i + 1}/${chunks.length}:`, err);
-        if (isGeminiQuotaError(err)) {
-          console.warn(`[Policy AI] Quota exhausted (429/RESOURCE_EXHAUSTED). Stopping analysis immediately. Chunks ${i + 2} to ${chunks.length} will NOT be executed.`);
-          quotaExceeded = true;
-          quotaErrorMessage = 'Gemini API quota has been exhausted (HTTP 429 / RESOURCE_EXHAUSTED). Document analysis has been stopped immediately to avoid exceeding rate limits. Please wait for your Gemini quota to reset before retrying.';
-          break; // Stop immediately
+      })
+      );
+
+      for (let offset = 0; offset < batchResults.length; offset++) {
+        const result = batchResults[offset];
+        if (result.error) {
+          if (isGeminiQuotaError(result.error)) {
+            console.warn('[Policy AI] Quota exhausted (429/RESOURCE_EXHAUSTED). No further sections will be started.');
+            quotaExceeded = true;
+            quotaErrorMessage = 'Gemini API quota has been exhausted (HTTP 429 / RESOURCE_EXHAUSTED). Document analysis has been stopped immediately to avoid exceeding rate limits. Please wait for your Gemini quota to reset before retrying.';
+            break;
+          }
+          failedChunks++;
+          chunkErrors.push(result.error?.message || `Chunk ${batchStart + offset + 1} failed`);
+        } else if (result.categoryList.length > 0) {
+          allRawCategories.push(...result.categoryList);
         }
-        failedChunks++;
-        chunkErrors.push(err?.message || `Chunk ${i + 1} failed`);
       }
+
+      if (quotaExceeded) break;
     }
 
     // If quota limit was exceeded, stop immediately and return explicit 429 error
