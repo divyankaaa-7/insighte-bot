@@ -1,0 +1,813 @@
+﻿Structured HR Policy Document for Consultants at Insighte
+ 
+Table of Contents
+1. Introduction
+   * 1.1 Mission and Vision
+   * 1.2 Core Values
+   * 1.3 Equal Opportunity and Inclusion
+ 
+2. HR Policies for Consultants (Mentors and Case Managers)
+   * 2.1 Recruitment and Onboarding
+   * 2.2 Employment Terms and Contracts
+   * 2.3 Work Hours and Attendance
+   * 2.4 Leave and Holiday Policy
+   * 2.5 Compensation and Payment
+   * 2.6 Performance Management and Development
+   * 2.7 Conduct, Confidentiality, and Safety
+   * 2.8 Grievance Redressal and Support
+   * 2.9 Separation and Termination
+   * 2.10 Bring Your Own Device (BYOD)
+ 
+3.         Mentor Process Document
+ 
+4.         Inventory and Device Policy
+ 
+5.         Finance Policy
+ 
+6.         Insighte Language Policy
+
+
+7. Annexure (Policy Links)
+ 
+
+
+
+
+ 
+1. Introduction
+ 
+Insighte Childcare Pvt. Ltd. is committed to fostering a professional, supportive, and legally compliant work environment for all team members. This Master HR Policy document outlines the company’s expectations, commitments, and guidelines for both Consultants (including Mentors and Case Managers) and Administrative/Full-Time Employees. Insighte engages consultants as independent service providers under a consultant agreement. Consultants are not permanent payroll employees. The engagement is linked to specific client, school, homecare, clinical, mentoring, or operational service requirements. Consultant fees, service expectations, documentation requirements, confidentiality obligations, and exit terms are governed by the signed consultant agreement and applicable law. The policies herein are designed with fairness, transparency, and alignment to best practices, and will be reviewed regularly to ensure ongoing compliance with Indian labor laws. All team members are required to understand and adhere to these policies, which serve as our official reference for HR matters.
+ 
+1.1 Mission and Vision
+●          Mission: “To support children with unique strengths in the places where they feel most comfortable – at home, online, and in school.” This mission drives Insighte’s efforts to provide individualized support that integrates seamlessly into the child’s natural environment.
+●          Vision: “To create more possibilities for children to live a full and joyful life.” Insighte envisions an inclusive world where every child can thrive and reach their potential. All our policies and programs are aligned with this vision, emphasizing comfort, inclusion, and empowerment of the children and families we serve.
+ 
+1.2 Core Values
+Insighte’s culture is built on core values that every employee and consultant is expected to embody:
+●          Be Thoughtful: We maintain an inclusive space, considering how our words and actions affect others with different perspectives.
+●          Be Friendly: We assume positive intent and treat colleagues, clients, and stakeholders with kindness and respect.
+●          Be Empathetic: We strive to understand each other’s feelings and circumstances, creating a sensitive and supportive environment.
+●          Be Honest: We value transparency and constructive feedback. Team members are encouraged to communicate openly about what is working and what can be improved.
+●          Be Generous: We openly share knowledge, experiences, and support. Collaboration and mentorship are encouraged, with everyone working together to advance our mission.
+ 
+1.3 Equal Opportunity and Inclusion
+Insighte Childcare is an equal opportunity employer committed to diversity and inclusion in the workplace. Every individual – regardless of race, ethnicity, gender, sexual orientation, age, religion, disability, or neurodiversity – is treated with fairness and dignity. We celebrate differences and strive to create a work environment where everyone feels welcome, valued, and empowered to succeed. All employment decisions (hiring, promotion, training, etc.) are based on merit and business needs, in alignment with our mission of supporting neurodiverse children and families. Discrimination or harassment of any kind is strictly prohibited (see our Anti-Harassment/POSH Policy in Section 2.7 and 3.7). Leaders at Insighte are expected to model inclusive behavior and address any unconscious biases, and diversity training is provided to all staff to foster awareness and understanding. We also provide reasonable accommodations for employees or consultants with disabilities or special requirements, ensuring everyone can contribute meaningfully.
+ 
+Note: The HR policies are organized into two main sections to address specifics for Consultants (including Mentors and Case Managers, who typically work on a contract or consultancy basis delivering child care services) and for Administrative/Full-Time Employees (regular employees in non-clinical roles such as HR, Finance, Operations, Customer Support, etc.). Some general principles (e.g., values, anti-discrimination, POSH compliance) apply to all, but for clarity, distinct provisions are outlined separately where applicable. All team members should refer to the section relevant to their engagement type, and reach out to HR for any clarifications (hr@insighte.in).
+ 
+2. HR Policies for Consultants (Mentors and Case Managers)
+This section covers policies for Consultants – professionals engaged by Insighte to work directly with children, families, and school (e.g. school facilitators, homecare therapists, “shadow” teachers, etc.), including senior consultants who take on Mentor or Case Manager roles. Consultants are typically engaged on a contract basis for specific client assignments or time-bound programs. We value our consultants as key partners in our mission, and we strive to ensure clarity in their terms, support in their development, and compliance with all applicable laws for contractual workers. All Consultants are expected to abide by the following policies and procedures:
+ 
+2.1 Recruitment and Onboarding
+●          Selection Process: Consultant candidates apply through job portals, Insighte’s website, or referrals. The hiring team shortlists applicants based on qualifications and role fit. Shortlisted candidates typically undergo: an initial screening call, one or more interviews (assessing technical knowledge, experience with children, values alignment, etc.), and a reference check. For example, candidates are evaluated on knowledge of mental health, experience with children, understanding of inclusive education and neurodiversity, and situational responses. A scoring system may be used to ensure fair evaluation. Those who do not meet the minimum score or criteria are informed and given feedback/resources for improvement. Successful candidates proceed to reference checks and final selection.
+●          Reference Check & Offer: After clearing interviews, at least two professional/academic references are checked (candidates may fill a reference form as part of this process). Upon satisfactory references, Insighte issues a Provisional Offer Letter detailing the role, basic contract terms, and next steps. The Consultant Offer Letter and Consultant Agreement (along with a Non-Disclosure Agreement) are then sent to the candidate for review and signature. These documents must be signed and returned within 7 days. (Templates: Consultant Offer Letter and Consultant Agreement). If a candidate declines or fails to respond in time, the offer may be withdrawn.
+●          Client Mapping: Once the offer is accepted, Insighte matches the consultant to a client case based on the consultant’s location, skills, experience, and the child’s needs. Typically, factors like travel distance (aiming to keep within ~5–20 km for school cases and ~8–12 km for home cases) are considered to ensure practicality and quality of care. Introductory meetings between the client (family/school) and the consultant are arranged; upon mutual agreement, the consultant is formally assigned to the case. If relocation is needed, Insighte supports the consultant for a smooth transition.
+●          Onboarding: All new Consultants go through an onboarding program before starting services. This includes:
+o   Introduction to Insighte’s vision, mission, values, and key policies (e.g., code of conduct, child protection, POSH).
+o   Submission of required documents (KYC, educational certificates, medical fitness if required, signed contracts/NDA).
+o   All consultants must complete their registration on the NCAHP portal and secure registration under the appropriate category as a Psychologist or Allied Health Professional. 
+o   Detailed briefing on their role, client’s program, and expectations.
+o   Training on reporting systems and tools (e.g., how to submit session reports, use Google Classroom, etc.).
+o   Assignment of a Case Manager – an experienced staff member who will guide the new consultant in the initial months.
+Onboarding is typically scheduled within 3–5 days of the consultant’s hiring confirmation. A formal Onboarding Checklist or form is provided to ensure all steps are completed (e.g., Consultant Onboarding Document).
+●          Initial Training: Insighte requires new consultants to undergo training to equip them for success. Usually, 35 hours of mandatory training are provided, covering topics such as the role of a shadow teacher, behavior management strategies, communication techniques (AAC), the TEACCH framework for structured teaching, sensory integration, developmental play skills, and managing specific behaviors. These training sessions may be a mix of self-study, workshops, and shadowing opportunities. Consultants must complete all required training modules and may receive a Training Completion Certificate.
+* Individualized Education Plan (IEP) Development and Review: An Individualized Education Plan (IEP) shall be developed after the consultant has worked with the assigned client for four (4) weeks. This period allows the consultant to conduct sufficient observations, assessments, and baseline evaluations to establish appropriate intervention goals. The IEP must include individualized goals, intervention strategies, expected outcomes, and measurable progress indicators based on the client's identified needs. The IEP shall be formally reviewed every six (6) months to evaluate the client's progress, determine the effectiveness of the intervention plan, and revise goals where necessary.the six-month review results in significant modifications to the IEP goals, intervention priorities, or long-term objectives, if an IEP Revision Meeting must be conducted with the parents or legal guardians in attendance. During the 
+* IEP Revision Meeting, the consultant shall explain the rationale for the proposed changes, discuss the client's progress, and address any questions or concerns raised by the parents or guardians. Any major revisions to the IEP shall only be implemented after they have been reviewed with the parents or legal guardians and their acknowledgement and approval have been obtained during the IEP Revision Meeting. All IEPs, review records, meeting notes, and approvals must be appropriately documented and maintained in the client's records in accordance with the organization's documentation and confidentiality policies.
+
+
+●          Mentorship During Onboarding: Each new consultant is paired with a Mentor (a senior consultant or team lead) who provides hands-on guidance. Mentors help new hires understand how to deliver quality sessions, fill out reports, and build confidence before working independently. New consultants have regular check-ins and are closely supervised during their initial probationary period (typically the first 6 months). Constructive feedback is given frequently to help them improve and settle into their role.
+ 
+2.2 Employment Terms and Contracts
+●          Contract Nature & Duration: Consultants at Insighte are engaged under a Consultant Agreement rather than as permanent employees. Contracts are generally tied to an academic year or the length of a client’s program. Standard engagement is for 11–12 months (for example, an academic year appointment of ~11 months). Contracts may be renewed annually or new contracts may be signed if the consultant continues with a new client or term. – contract clauses
+●          Scope of Work: The Consultant Agreement will specify the consultant’s role (e.g., School Inclusion Facilitator, Homecare Therapist), the client(s) or project(s) assigned to them, reporting relationships, and key responsibilities. Mentors and Case Managers are also considered consultants and may have additional supervisory duties (see Section 2.6). Consultants are expected to perform their duties in a professional manner and in accordance with Insighte’s protocols and the client’s care plan.
+Consultants engaged in shadow services are required to undertake and manage client assignments allocated by the Company during the stipulated working hours and agreed engagement period. The Company reserves the right to assign existing as well as future homecare clients based on operational and service requirements, and consultants are expected to reasonably accommodate such assignments when scheduled within designated working hours between 8:00 AM and 6:00 PM. Most client and school-linked services are scheduled within the standard service availability window of 8:00 AM to 6:00 PM. Specific timings depend on the child’s schedule, school calendar, family requirements, and the consultant’s agreed availability. Any additional service outside the agreed scope must be documented and approved before billing. Insighte may propose or allocate cases based on child need, location, timing, service continuity, and consultant fit. Consultants must raise genuine constraints early and professionally. In cases where a homecare client assignment falls within a distance range of 8–10 kilometers from the consultant’s location and the consultant refuses the assignment without a valid operational reason accepted by the Company, a deduction of INR 2,000 may be applied towards homecare training charges. If a consultant declines a suitable case within the agreed service radius without a valid reason, Insighte may review the engagement and recover documented onboarding/training/allocation costs only where permitted under the agreement. Additionally, the consultant compensation structure may include both fixed and performance-linked components. Approximately 50% of the pay share will be considered as the fixed/base component, while the remaining portion may be linked to professional and operational parameters including, but not limited to, completion of mandatory trainings, attendance in supervision sessions including weekly meetings, timely submission of reports and documentation, and adherence to overall professional compliance and performance standards as determined by the Company. 
+Homecare Training Certificate Eligibility: The Homecare Training Certificate will be issued only to consultants who have completed the required Homecare Training and have been assigned to and actively worked with a Homecare client for a minimum period of three months. Both criteria must be fulfilled for the consultant to be eligible for issuance of the Homecare Training Certificate. 
+
+
+●          Probation Period: The first 6 months are used to review service quality, communication, documentation, child-fit, and professional alignment. Either party may end or revise the engagement as per the consultant agreement. The first 6 months of a consultant’s engagement are typically treated as a probationary period (for new consultants). During probation, the company closely monitors performance, and either party may terminate the contract with simplified notice (see Separation policy). As per the standard consultant contract, during probation Insighte may terminate the agreement without notice if required due to performance or conduct issues. Consultants are expected to complete a minimum of 6 months before voluntarily terminating the contract, or else a training cost compensation may apply (see Section 2.9). – 25K deduction. Early exit or failure to serve the agreed transition period may lead to recovery of documented onboarding, training, replacement, transition, and client-continuity costs, capped as per the agreement.
+●          Confidentiality and NDA: Consultants must sign a Non-Disclosure Agreement (NDA) as part of their contract. They are legally obligated to protect the confidentiality of all sensitive information obtained during their engagement. This includes client information, therapy materials, proprietary training content, business strategies, and any non-public information about Insighte or its clients. Consultants shall not disclose, publish, or share such information to any unauthorized person during and after their contract without prior written consent from the company. All documents or materials provided to the consultant or developed by them in the course of work remain the property of Insighte and must be returned or deleted upon termination. Breach of confidentiality or misuse of information is taken very seriously and may result in legal action for damages.
+●          Non-Compete/Non-Solicitation: During the contract period, consultants are expected not to engage in any activities that conflict with Insighte’s interests. They should avoid any side engagement with Insighte’s clients outside of their role or offering similar services to clients independently that would compete with Insighte. Additionally, consultants should not solicit Insighte’s clients or fellow consultants for outside opportunities. (Any specific non-compete period or radius after contract end would be defined in the Consultant Agreement; typically, consultants agree not to take the clients introduced by Insighte for private practice for a certain cooling-off period). This ensures the protection of Insighte’s business interests as well as continuity of care for clients.
+●          Contract Modifications: Any changes to the agreed terms (role, compensation, duration, etc.) must be made via a formal written addendum to the contract, signed by both the consultant and an authorized signatory of Insighte. Verbal commitments or informal changes are not valid unless documented officially.
+●          Compliance with Policies: By signing the contract, consultants also agree to abide by all internal policies, guidelines, and code of conduct of Insighte. The Consultant Handbook and this HR Policy document are considered part of the terms of engagement, and non-compliance with these may be treated as a breach of contract.
+ 
+2.3 Work Hours and Attendance
+●          Working Days: Consultants’ working days typically follow the schedule of their assigned client or program. For those placed in school settings, the workdays are usually Monday to Friday, mirroring the school’s calendar. In home-based or community programs, the schedule will be agreed upon with the client, but generally also falls on weekdays.
+●          Standard Hours: In a school facilitation role, consultants are generally expected to be at the school during school hours (approximately 8:00 AM to 3:00 PM for a full day, or 8:00 AM to 12:00 PM for a half-day assignment). Exact timings may vary slightly by school. Homecare therapy sessions or online sessions will have scheduled session times (usually aligned to the child’s routine, could be morning or afternoon). Consultants should adhere to the schedule agreed upon for each client and be punctual for all sessions.
+●          Initial Saturday Training: New consultants are required to attend training and orientation sessions on Saturdays for roughly the first 5-10 weeks after joining. These training Saturdays (typically a few hours each) help build necessary skills and knowledge. After this initial period, consultants generally do not work on Saturdays unless a special training, workshop, or make-up session is scheduled with prior notice.
+●          No Overtime Pay: The consultant fee is agreed for the defined service scope. Any additional approved service day/session must be documented and billed as per the agreed fee structure. The consultant’s remuneration is generally a fixed fee or stipend covering the agreed scope of work (often calculated on a monthly or per-session basis). Overtime is not separately compensated, and consultants are not expected to work beyond their scheduled hours. If there are exceptional circumstances requiring additional hours (for example, attending an extra event or meeting), this must be pre-approved by the mentor or management, and may be compensated by adjusted schedules or modest honoraria rather than hourly overtime pay.
+●          Attendance Tracking: Consultants must maintain regular attendance in line with their client’s needs. Time and attendance must be properly recorded as this links to payment. For instance, consultants may be required to log sessions on a platform (like InsighteCase App or an attendance sheet) – the Finance team will cross-check attendance records when processing monthly payments. Inaccurate or missing attendance data can delay payment. A service day is validated when the required session, meeting, documentation, or assigned work is completed and recorded.
+
+
+* Child Absence Protocol: On days when the child is absent from school, it will be considered a child absence day. If the child is absent, the consultant may still be required to participate in service-continuity work such as case planning, documentation, parent material preparation, goal review, or internal coordination.To validate the service day, the consultant must attend the scheduled child-absence coordination meeting and complete any assigned service-continuity task within the required timeline. On such days, the consultant is required to report to the Admin Team for the Child Absence Meeting at 10:30 AM, which is conducted Monday to Friday only (no meetings on Saturdays). Consultants are expected to complete and submit the work assigned by the Admin Team by 7:00 PM on the same day; only then will the day be marked as present. Failure to join the Child Absence Meeting will result in the day being marked as leave. Joining late for a Child Absence Meeting will be excused once without warning; however, repeated instances of late joining will result in the consultant being marked on leave for those days. Additionally, in cases where a client has discontinued services but payment has already been received for the full month, the consultant will continue to be required to attend the Child Absence Meetings and complete the work assigned by the organization for the remaining paid period. Attendance in the meeting and completion of the assigned work are mandatory for those days to be considered payable. Failure to comply with these requirements may result in the day being treated as leave and the corresponding payment being withheld. 
+
+
+●          Notification of Lateness/Absence: In case a consultant anticipates being late or has an emergency absence, it is mandatory to inform both the client (parent or school contact) and their Insighte reporting person (typically their Mentor or the HR coordinator) as soon as possible. Notification can be via phone, WhatsApp, and/or email – but should be prompt. Failing to inform and not showing up is considered a serious lapse.
+●          Professionalism in Attendance: Excessive tardiness (frequently arriving late) or unapproved absences are not acceptable. If a consultant repeatedly violates attendance expectations without valid reason, Insighte may take corrective action. This can include verbal warnings, written warnings, and in severe cases, review of the contract for possible termination. Consistent attendance is critical for the continuity of care for the children.
+●          Travel Time: Travel undertaken as part of work (for example, accompanying a child on school transport or traveling between two client sites if applicable) is generally considered part of working hours. Consultants should plan accordingly to ensure they meet their commitments. Insighte tries to assign cases within reasonable travel distance (as noted in recruitment) to avoid undue burden.
+●          Remote Sessions: If a consultant provides online sessions, they must ensure they are logged in and prepared at the scheduled time. The same standards of attendance and punctuality apply to virtual work.    
+●          Working on Saturdays: If the consultant has worked on any Saturdays, they are required to send an email to hr and also get a client acknowledgement from the client. Only with the client approval will the consultants be paid for the working day and also mark attendance on InsighteCase App and same should be reflected in their invoice.
+
+
+ 
+2.4 Leave and Holiday Policy (Consultants)
+Leave Credit System 
+For
+	Owner
+	Use this when
+	Expected timing
+	Consultants
+	HR 
+	A consultant requests planned leave, emergency leave, or the use of accumulated leave credits. 
+	Please complete the leave process before the planned leave period, or immediately in case of emergencies. 
+	 How you earn leave credits
+* If you are supporting an LSA client at school, you earn one leave credit at the start of the month or 30 completed working days. 
+* Leave credits accumulate throughout the calendar year.
+* All unused leave credits reset on 1 January and cannot be carried forward.
+* Leave credits cannot be used once you enter your formal notice period.
+How to use your leave credits
+* You can use up to three leave credits together.
+* Planned leave must be communicated to the client before submitting the request on the InsighteCase Portal.
+* Apply at least seven days in advance so the client and Insighte can plan for continuity in the portal. 
+* Your leave is officially recorded only when it is submitted on the portal.
+Leave during school holidays
+* You may combine leave credits with longer school holidays or scheduled breaks with prior client approval.
+* Apply on the portal before the school holiday begins and communicate the dates clearly to the client.
+* Leave cannot be added retrospectively after the holiday has started and would be treated as unpaid. 
+Medical emergencies
+Life happens. In a medical emergency:
+* Inform the client and Insighte as early as reasonably possible.
+* Update the leave on the portal as soon as you are able to or latest before resuming work. 
+* Medical leave of three or more consecutive days requires a valid medical certificate to be considered for paid leave.
+* If the required certificate is not submitted, the leave will be treated as unpaid.
+Keep your portal records updated
+* All leave entries and session logs must be accurately updated on the InsighteCase Portal.
+* The portal is the official source of truth for attendance, leave and invoice validation.
+* Leave taken without the required notice, or not marked on the portal, will be treated as unpaid.
+Unreported leave and deductions
+* If a client reports that leave was taken but it was not marked on the portal, or if the absence is discovered during invoice verification, a double per-day deduction will apply.
+* This can be avoided by communicating early and keeping the portal updated before invoice closure.
+* Repeated or unexplained absences will be flagged for a formal performance and continuity review.
+Replacement support
+* Replacement support is generally considered for approved leave of 15 or more consecutive days.
+* Replacements are arranged case by case, depending on the child’s support needs, availability of a suitable professional and continuity requirements.
+* Replacement support is not automatic and must be planned with Insighte in advance.
+The thumb rule: Communicate early, apply on time and keep the portal updated. No surprises for the child, client or team.
+
+
+
+
+
+
+
+
+Step
+	Action
+	Responsible
+	Deadline
+	1
+	For a planned leave of 1 day, inform the client and mark in InsighteCase in advance. If it's a medical emergency mark it before the next day you resume work. 
+	Consultant 
+	Before the planned leave 
+	2
+	For a planned leave of 3 or more consecutive days,
+submit the leave request on the InsighteCase Portal and inform the client at least 7 days in advance.
+
+The client will have a 3-day window to raise any dispute. If no dispute is raised, the request moves to HR for approval. 
+
+If the client disputes the leave, replanning is done with the therapist and a new request is submitted. 
+
+HR/Admin will approve or decline the request within 5 days after the client response window. 
+	Consultant, Client & HR/Admin team
+	Request: 7 days prior; Client response: within 3 days; HR/Admin decision: within 5 days 
+	3
+	For emergency medical leave, mark the leave under the Medical Leave category on the InsighteCase Portal and inform the client as soon as possible.
+
+If the medical leave exceeds 3 consecutive days, upload a valid medical certificate for verification and documentation. 
+	Consultant 
+	Immediately; Medical certificate required from Day 3 onwards 
+	4
+	To mark a school holiday on the InsighteCase Portal, ensure that the session schedule has already been created and the case schedule is updated in the system. Open the InsighteCase App, navigate to Session Logs, select Child Absence, choose the relevant case and enter the applicable leave details. In case of a school holiday, select the relevant case and enter the reason as School Holiday due to [Reason] before submitting the entry. 
+	Consultant 
+	At the time of marking a school holiday
+	5
+	Ensure all leave days and completed session logs are accurately updated on the InsighteCase Portal.
+
+Any day without either an approved leave entry or a session log will be treated as an unauthorized absence and will attract a double deduction if flagged during the time of invoice. 
+	Consultant 
+	Daily 
+	6
+	 If a leave extends for 15 or more consecutive days, inform HR while submitting the leave request. HR/Admin will initiate the replacement process and will require a minimum of 15 days to identify and onboard a suitable replacement for the child. 
+	Consultant & Client + HR team 
+	Minimum 30 days before the planned leave 
+	7
+	There is no half-day leave policy. If a consultant shortens their working hours and is unable to complete the scheduled session duration, they must discuss the arrangement with the client. If the client agrees, the day will be treated as a paid working day. If the client does not agree, the absence will be considered a full-day leave. 
+	Consultant 
+	
+
+
+
+	
+
+Before or on the day of the session
+	
+
+	8
+	If a planned leave request is rejected by HR, the requested dates will continue to be treated as working days (unpaid leave), and the consultant will be expected to provide services as scheduled. Planned leave requests may be rejected if the consultant has applied without informing or consulting the organization or the client, if adequate notice has not been provided for a planned leave, or if the client raises a reasonable objection based on the child's therapy requirements or continuity of care. All leave rejections will be reviewed on a case-to-case basis depending on operational and client requirements. 
+	HR/Admin Team & Consultant 
+	Upon completion of the leave review process - within 7 days
+	9
+	If a consultant wishes to combine accumulated leave credits with long school holidays, prior approval from the client is mandatory before the holiday begins 
+
+. If the client approves, the leave may be utilized accordingly. If the client does not approve, only the additional leave days requested by the consultant (excluding the school holidays) will be treated as unpaid leave. 
+	Consultant & Client 
+	Before the planned leave period 
+	10
+	No paid leave will be available to the consultant during the formal notice period. Any absence during the notice period will be governed by the applicable leave and contractual terms and will not be eligible for paid leave credits. 
+	Consultant & HR/Admin Team 
+	Throughout notice period 
+	11
+	No paid leave will be applicable during the transition period for consultants, where the consultant is in the process of transitioning out of a case, client, or assigned role. Any leave during this period will be reviewed and treated in accordance with the applicable transition and contractual requirements. 
+	Consultant & HR/Admin Team 
+	Throughout transition period 
+	
+
+
+
+Escalate to: 
+Escalate the matter to the HR Team if there are client disputes that cannot be resolved, leave approval delays, exceptional leave requests requiring policy review, or concerns regarding deductions. Escalate to the Tech Team if there are issues with leave submission, leave credit balances, portal errors, or InsighteCase Portal functionality. 
+Record required: 
+* Leave request submitted on the InsighteCase Portal.
+* Client acknowledgement or dispute record.
+* HR approval or rejection record.
+* Medical certificate (where applicable).
+* Leave credit ledger on the InsighteCase Portal.
+
+
+●          Retainer for Long Breaks – In the event that the assigned child or client has a prolonged break or holiday (exceeding 15 consecutive days) during the term of this Agreement (for example, summer vacation or an extended leave from sessions), the client may elect to retain the Consultant’s services for continuity by paying a retainer fee to the Company. In such cases, the Consultant will be paid 50% of the normal monthly fee as a retainer for the duration of the child’s long break, in lieu of full sessions. The Consultant is expected to remain available to resume full services immediately after the break. If, however, the Consultant terminates the Agreement on his/her own accord (without cause) within six (6) months of receiving any such retainer payment, the Consultant shall refund the full amount of the retainer to the Company. This refund is to compensate the client (via the Company) for having paid to reserve the Consultant’s time during the break. The Company may, at its discretion, deduct this refund from any amounts due to the Consultant. Where a Consultant enters into a retainer arrangement, to ensure continuity of services for the assigned child/client, the Consultant agrees to continue their engagement with the Company at least until the month of December of the subsequent academic term. Accordingly, the Consultant shall not resign or otherwise disengage from the Company prior to the completion of December, except in cases of termination for cause or exceptional circumstances, as determined by the Company. In the event the Consultant chooses to resign after December, the Consultant agrees to reasonably support the assigned child/client until the completion of the academic year, including providing transition support and handover, as required by the Company to ensure continuity of services. Any breach of this clause may be treated as a material breach of the Agreement, and the Company reserves the right to recover applicable retainer amounts, in addition to any other remedies available under law. Any unused or unavailed leave, compensatory off, time-off entitlement, or any other similar benefit or entitlement accrued during an academic year shall not be carried forward, transferred, accumulated, or otherwise credited to the Consultant’s account for the subsequent academic year. Such leave or entitlements shall lapse at the end of the relevant academic year, unless otherwise expressly approved or required under applicable law or a written policy of the Company. The Consultant shall have no automatic right to utilise any such accrued or unused entitlement in the subsequent academic year.
+
+
+●          Client Coordination: The specific scheduling of any longer leave (more than a day) should be done in consultation with the client. Consultants are expected to avoid taking leave during critical periods (exams, important events for the child) unless absolutely necessary. If needed, Insighte will attempt to provide a substitute or make-up sessions for the client when a consultant is on leave, but this cannot be guaranteed for short notices.
+●          Recording Leaves: All approved leaves should be logged in whatever attendance/portal system is used so that there is a transparent record. The HR team will keep track of consultant leaves to ensure the one-per-month (with rollover) policy is followed.
+●          Homecare Holiday Coordination: In home-based cases, families and consultants should mutually agree on minor scheduling adjustments. For example, if the family is traveling or the child is unavailable, those days are not counted against the consultant’s leave (since the service could not be provided). However, consultants should inform Insighte of any such breaks. Conversely, if a consultant needs a break when the client is available, that is consultant leave. All such instances should be communicated to HR for clarity.
+●          Leave During Probation/Notice: Special rules apply if the consultant is in their probation period or serving notice. Consultants cannot avail paid leaves during the notice period for long vacation periods (like Dussehra, Diwali, Christmas breaks) – those would be unpaid. Also, if a consultant exits before completing the contract term (or within probation), they may not be eligible for an experience certificate (see Section 2.9) as a consequence. During the first 6 months (probation), taking excessive leave is discouraged; generally only 1 leave per month is allowed in probation to mirror the policy for employees on probation.
+●          Maternity/Paternity: In the event a consultant becomes a parent during the engagement, Insighte will strive to accommodate as per applicable law. Female consultants who require maternity leave will be guided to transition out of active cases in a way that doesn’t affect the client, and may be eligible for re-engagement or support once they
+ 
+2.5 Compensation and Payment
+●          Fee Structure: Consultants’ compensation is typically structured as a fixed monthly fee or stipend agreed upon in the Consultant Agreement, based on the number of working days/sessions in a month. It may be pro-rated if the consultant works a partial month or has unpaid absences. The fee amount is determined by various factors including the consultant’s qualifications, experience, the intensity of the child’s program, and market standards for similar roles. Any specific components (such as a travel allowance or phone/data reimbursement) will be explicitly mentioned in the contract if applicable; otherwise the fee is consolidated.
+●          Invoicing and Attendance Verification: As consultants are not on a traditional payroll, they are required to submit a monthly invoice or timesheet for their services. Insighte uses an attendance system (e.g.,  InsighteCase App or similar) to track consultant sessions. By the end of each month 27th, consultants should ensure that all their sessions/attendance are updated in the system. The Finance Manager will cross-check the attendance records in InsighteCase App (or attendance logs) with the expected schedule. If there are discrepancies or missing entries, the consultant may be asked to correct and resubmit. In case of any errors in the invoice submitted, the consultant will need to provide a corrected invoice to get the payslip processed. Finance may hold a meeting or reach out for clarification if a consultant is unsure how to prepare the invoice or if issues arise. Consultants should cooperate promptly in these matters to avoid delays. (A template for monthly invoice is available for consultants: Consultant Invoice Template).
+●          Payment Cycle: Consultant payments are processed on a monthly cycle. Payouts are generally disbursed by the 7th of each month for the previous month’s work. For example, payment for services rendered in January would be made by the 7th of February. This schedule allows time for verifying attendance, processing any deductions (like TDS), and getting necessary approvals. Payments are made via bank transfer to the account details provided by the consultant. Consultants should ensure HR/Finance has their correct bank details and PAN (for tax) on file.
+●          Statutory Tax Deductions: Insighte will deduct Tax Deducted at Source (TDS) from consultant fees as per Indian tax regulations. Currently, a 10% TDS is applied to consultant payments. (This assumes the consultant has provided their PAN; otherwise TDS can be higher as per law.) This TDS can be reclaimed by consultants in their annual income tax returns subject to tax laws. In contrast, full-time employees have only 2% TDS on salaries, reflecting the different statutory category. Consultants should note that Provident Fund (PF) and Employees’ State Insurance (ESI) contributions are not applicable to them since they are not direct employees on payroll (PF/ESI are applicable to salaried employees). Instead, the consultancy fee is paid gross subject to TDS. Consultants are responsible for their own insurance or benefits unless specifically provided by Insighte. (In some cases, Insighte may voluntarily extend certain benefits to long-term consultants, like accident insurance coverage while on duty or health insurance, but these are not statutory and would be communicated separately if offered.)
+●          Banking and Payslips: Consultants will receive a payslip or payment statement each month detailing their fee and any deductions (TDS or leave without pay deductions, etc.). If a consultant does not receive payment by the expected date or has queries about the amount, they should fill out the Payment Grievance Form or contact HR/Finance – details of the form would be shared via HR communications. The company will review and resolve any such issues promptly. Final decisions on monthly payments rest with the organization after reviewing attendance and any necessary documents, but the aim is transparency and accuracy in every payment.
+●          Reimbursements: Consultants may occasionally incur work-related expenses (for example, traveling to an event or training session, purchasing materials for a child’s program as approved, etc.). Any reimbursement of expenses must be pre-approved by the Finance Team or COO. There is a formal reimbursement policy that outlines eligible expenses and limits:
+o   Local Travel: Generally not reimbursed for routine commutes. However, if a consultant is asked to travel beyond normal for a work event (e.g., >10 km one-way for an official meeting), modest transport reimbursement may be allowed (e.g., ride fares or a fixed amount for school visits).
+o   Outstation Travel: If consultants are invited for an out-of-state workshop or training, travel is usually by 3rd AC train or economy flight (with cost caps, e.g., flight up to ₹2,500 one-way). Stay is arranged or reimbursed up to company limits (e.g., ₹1,500/night non-metro, ₹2,000/night metro). These are handled on a case-by-case basis.
+o   Meals: Day-to-day meals are not reimbursed. But if a consultant is at an all-day Insighte event or training where meals aren’t provided, they can claim up to a per diem (e.g., ₹200 per day for food) with bills.
+o   Training Session Food: Insighte has specific guidelines for claiming food expenses during training sessions: consultants must fill a Reimbursement Form and upload valid invoices that include Insighte’s GST details. Screenshots or non-GST bills are not accepted. The invoice should be made out to “Insighte Childcare Private Limited” with our GSTIN, and clearly show items and amount. This ensures compliance with tax rules for reimbursements.
+o   Procedure: All reimbursement claims must be submitted within 7 days of the expense/event. Original bills or tickets must be provided (scanned copies via the form are acceptable, but keep originals if asked). The Reimbursement Form (Google form link provided internally) should be filled accurately with expense details. Claims without prior approval or beyond policy scope will be denied.
+o   Payment of Reimbursements: Approved reimbursements are usually paid out separately from the fee (often in the month following submission, either bundled with the monthly payment or as a separate transfer).
+●          Insurance and Benefits: Consultants are not automatically enrolled in company benefit plans (since they are not employees), but Insighte may provide certain protections. For example, consultants may be covered under a group personal accident insurance or a professional liability coverage when on assignments – details of any such coverage will be communicated. Section 4.9 (Health & Safety) notes that “Insurance or liability coverage may be provided based on contract duration”. Consultants should confirm with HR if any insurance is extended to them. Other benefits like paid maternity leave, provident fund, ESI, gratuity, etc., do not statutorily apply to consultants. The consulting fee is intended to be comprehensive compensation. However, Insighte encourages consultants to undertake continuous learning: sometimes sponsorships or stipends for external certifications or study leave might be available for high performers as part of growth initiatives. These are discretionary and not contractual, but demonstrate the company’s support for consultant development.
+ 
+2.6 Performance Management and Development
+Insighte is committed to the professional growth of its consultants and maintaining high service quality for clients. We implement a structured performance management system for consultants, which also ties into their potential advancement (e.g., becoming Mentors or taking on leadership roles).
+●          Regular Performance Reviews: Consultants receive periodic performance reviews weeklyto provide feedback and guide development. Reviews may be monthly or quarterly, especially in the initial year. A Case Manager typically evaluates the consultant’s performance with input from client feedback and self-assessment. Key criteria in consultant evaluations include:
+o   Quality and timeliness of session reports and documentation.
+o   Effectiveness of working with the child – progress toward goals, and adaptability of strategies.
+o   Communication skills – keeping parents and mentors informed, responsiveness, and clarity in updates.
+o   Adherence to Insighte’s values (compassion, patience, inclusion) and policies in daily work.
+o   Professionalism – attendance/punctuality record, reliability, and teamwork (e.g., participating in meetings, helping peers).
+o   Willingness to learn and improve – openness to feedback, taking initiative in skill development.
+Each area may be rated, and a composite performance rating determined. Poor performance will be addressed through feedback and a performance improvement plan if needed; consistently good performance will position a consultant for rewards or new opportunities.
+●          Mentor Feedback: Insighte has a system for Mentors to provide feedback on consultants (often via a standardized evaluation form). Consultants can refer to the Mentor Evaluation Form to understand the parameters on which they will be assessed. Mentors score areas such as session quality, communication, goal alignment, problem-solving, etc., to ensure objectivity. In addition to formal reviews, mentors give ongoing constructive feedback during weekly supervision meetings or one-on-ones. Consultants are expected to incorporate this feedback to improve their practice.
+●          The Consultant of the Month (COM) and Fresher of the Month (FOM) recognitions at Insighte aim to appreciate and encourage outstanding performance, professionalism, and contributions to client engagement. FOM is awarded to new consultants within their first three months for quick learning, adaptability, and positive client feedback, while COM recognizes experienced consultants who consistently excel, take initiative, and maintain strong client and team relationships. Mentors nominate candidates based on monthly performance reviews, and HR finalizes selections. Winners are announced in monthly meetings, tracked internally, and shared across the organization, reinforcing a culture of recognition, accountability, and continuous growth.
+●          Career Growth Path: We encourage consultants to see a growth pathway for themselves at Insighte. A typical progression could be: Assistant Psychologist→ Psychologist (leading a specific project or initiative) → Mentor (supervising 10-15 consultants) → Senior → Psychologist Senior Supervisor → (potentially) Full-time Leadership Role. Promotions are not automatic by tenure; they depend on consistent high performance, acquiring necessary skills, and the availability of roles. When opportunities (e.g., a new Mentor position) arise, high-performing consultants with the right experience and leadership qualities will be considered (some Mentor roles may involve an internal application or nomination process).
+●          Training and Development: Insighte provides and supports continuous learning for consultants:
+o   In-house Workshops: Periodic workshops, webinars, or training sessions are organized (often led by senior staff or external experts) on topics like advanced behavior techniques, new therapy tools, case studies, etc.. Consultants are expected to attend mandatory trainings and are welcome at optional ones for expanding their knowledge.
+o   Mentor-Led Sessions: Weekly or biweekly learning sessions are facilitated by Mentors, which may include case presentations, sharing best practices, or group problem-solving of challenges. These sessions foster a learning community. Consultants should actively participate and apply learnings to their work.
+o   External Courses: Insighte encourages consultants to pursue relevant certifications or courses (for example, certification in ABA, a course on learning disabilities, etc.). In some cases, the company may sponsor part of the course fee or grant short study leave for an approved program. Such support is decided on a case-by-case basis, typically for consultants who have shown commitment and where the training will directly benefit the service quality.
+o   Mentorship and Coaching: Mentors serve as coaches – consultants should feel free to seek advice, ask questions, or request specific guidance from their mentors or senior psychologists (e.g., on difficult cases). The culture is one of open knowledge-sharing.
+o   Performance Improvement Plans: If a consultant is struggling in certain areas, the company will endeavor to help them improve. A formal Performance Improvement Plan (PIP) may be put in place, clearly outlining the areas for improvement, resources or training to assist, and the timeframe for expected improvement. Mentors and HR will work with the consultant during this period. The goal is to support consultants to succeed, though continued underperformance after a PIP can lead to reconsideration of the engagement.
+* Report Submission: Consultant payouts are processed after required logs, reports, invoices, and service records are submitted and verified. Incomplete deliverables may delay payout processing until corrected.
+The consultant can be penalized for not submitting reports on time, not attending training sessions, company meetings or any other behavior that is deemed inappropriate for the professional standards set by the company as per the payment policy. Failure to submit reports on time will result in payment being placed on hold until the submission is completed. Rs 500 deducted for late submission. Mentors give a timeline between 18th to 22nd every month for their mentees to submit reports and mentors need to review and submit it to Insighte before 26th of every month. 
+* 1 warning will be given for missing 2 meetings/trainings in a month. Rs 500 for every meeting missed after that will be deducted. Rs 1000 will be deducted if Case presentation is missed despite advance notice. All mentors and consultants are required to keep their videos ON for meetings post 7:30pm and interact during case presentations. Less interaction and not turning ON videos can result in deduction/action taken by the management as deemed appropriate. 
+
+
+
+
+●          Feedback and Surveys: Insighte may collect feedback from consultants about their mentors and overall experience (often anonymously). This is to ensure mentors are also held accountable and to identify any systemic issues. Similarly, parents/clients may provide feedback on consultant performance which will be shared constructively. We maintain a two-way feedback culture – consultants are encouraged to voice suggestions or concerns regarding the program or support they need.
+●          Recognition: Exceptional performance by consultants is recognized. We may highlight “Consultant of the Month” or other accolades, and good performance is taken into account for contract renewals with fee increments or offering more complex cases that come with higher pay. Mentors are asked to recommend consultants ready for advanced roles or additional responsibilities. Top performers might be fast-tracked for promotion to Mentor roles when available. The performance feedback is given to the admin team by the case managers by 8th of every next month.
+Mentors – Additional Note: Mentors themselves (who are experienced consultants leading others) are also evaluated on their mentorship effectiveness. Insighte gathers feedback from the mentee consultants about the support and leadership the Mentor provides. Mentors are expected to fulfill extra duties such as weekly supervision meetings, training new consultants, conflict resolution, and acting as the bridge between consultants and the admin team. The Mentor role is considered a leadership position, and mentors must uphold company culture and ensure their team’s compliance and performance. Mentor-specific responsibilities and expectations are detailed in internal guidelines (covering areas like 1:1 meetings, providing feedback, handling client escalations, reporting to management, etc. as illustrated in the Mentor handbook). Mentors should reference the internal “Mentors at Insighte” guide for full details, but in summary, they must train and onboard consultants, foster an ongoing learning culture, conduct weekly check-ins and reviews, give constructive feedback and coaching, be the first responder for consultant concerns, handle client feedback/issues in coordination with consultants, and maintain documentation of supervision provided. They are the role models – expected to be punctual, ethical, and positive leaders. Mentor performance is assessed to ensure they are effectively supporting their teams and upholding these standards.
+ 
+2.7 Conduct, Confidentiality, and Safety
+Consultants are representatives of Insighte on the front lines, working closely with children, families, and school staff. A high standard of professional conduct is expected at all times to maintain the trust placed in us by clients and to ensure a safe, respectful environment for everyone.
+●          Professional Conduct: Consultants must always conduct themselves professionally and ethically:
+o   Dress Code: Wear appropriate attire when at the client site (school or home). For school settings, follow any guidelines given by the school (smart casual or formal attire; avoid jeans, flip-flops, or revealing clothing). Always wear the Insighte ID card/badge when on duty, to identify yourself as an authorized facilitator.
+o   Punctuality & Reliability: Arrive on time for all sessions/meetings. Be prepared for each session (session plan ready, materials in hand). Avoid cancellations – consistency is critical for the child’s progress. If an emergency causes a delay or absence, inform concerned parties immediately (as covered in attendance/leave policy). Chronic lateness or no-shows without valid reason will lead to disciplinary action.
+o   Respectful Communication: Treat the child, parents, school staff, and all colleagues with respect and empathy at all times. Use language that is supportive and professional. Never use derogatory, sarcastic, or harsh language with or in front of a child or others. Be culturally sensitive and patient, even in challenging moments. Consultants should be good listeners and respond to concerns calmly and constructively.
+o   Boundaries: Maintain appropriate professional boundaries. While building rapport with the child and family is important, avoid overly personal involvements. Do not share your personal problems with clients or engage in relationships that could blur professional lines. Any concerns of this nature should be discussed with mentors.
+o   Integrity: Be honest and transparent in all dealings. If you make a mistake (e.g., missed a session or an error in a report), acknowledge and work to correct it. Do not falsify attendance or progress reports – accuracy is paramount.
+●          Confidentiality (Client & Company Data): Consultants are bound by confidentiality agreements (NDA) and by professional ethics to protect privacy:
+o   Client Confidentiality: Any information about the child or family (diagnosis, behaviors, personal family matters, educational records, etc.) is strictly confidential. It should only be shared with those who need the information for the child’s program (e.g., the mentor, relevant school staff, or other professionals involved with permission). Do not discuss client details with other consultants or outsiders. Avoid using the child’s full name in any public forum or casual conversation. For instance, if discussing a case in a team training, use initials or first name only if needed. All client records (reports, assessments) must be stored securely. If using digital tools, ensure no unauthorized person can access them.
+o   Insighte Internal Confidentiality: Do not share internal materials (training content, policies, forms, strategies) outside the organization without permission. Also, maintain confidentiality of any sensitive company information you learn (such as internal decisions, colleague information, etc.).
+o   Data Protection: Follow any data privacy guidelines provided. For example, if recording a session for training purposes, get prior consent from the client and ensure the video is stored and used in accordance with policy. Company-provided Google Classroom or other platforms should be the only place you upload sensitive reports, rather than personal drives.
+●          Child Protection and Ethics: Consultants must adhere to the Child Protection Policy (CPP) at all times. The CPP (available as a separate document – see Child Protection Policy) outlines guidelines to ensure the safety and well-being of the children. Key points include: no corporal punishment or physical force, no inappropriate physical contact, no verbal abuse or shaming, and reporting any signs of abuse/neglect observed. Consultants should never be alone in a closed space with a child without appropriate visibility or parental/school consent. Always behave in a manner that is safe, caring, and respectful to the child. Any incident or suspicion of abuse (even by others) must be reported to Insighte management immediately. Violation of the CPP is considered gross misconduct and can lead to termination and legal consequences. All consultants also sign an ethics code as part of onboarding, committing to uphold the highest standards of honesty, integrity, and child-centric practice.
+●          Anti-Harassment (POSH Compliance): Insighte maintains a zero-tolerance policy for harassment of any kind, including sexual harassment. The Prevention of Sexual Harassment (POSH) Act, 2013 is applicable to the company, and we have an Internal Complaints Committee in place as required by law. Consultants are covered under this policy just like employees. Sexual harassment is defined broadly – unwelcome physical contact, requests for sexual favors, sexually colored remarks, showing pornography, or any unwelcome physical/verbal/non-verbal conduct of a sexual nature are all forbidden. Consultants must refrain from any such behavior with colleagues, clients, or anyone at the workplace (workplace includes schools and client homes in this context). If a consultant experiences or witnesses harassment, they should immediately report it to the HR department or any member of the Internal Complaints Committee (ICC). The ICC consists of a Presiding Officer and members including an external member as mandated. Complaints will be handled confidentially and per due process laid out in the POSH Act. All staff, including consultants, will undergo annual POSH awareness training. Non-compliance with POSH guidelines can lead to disciplinary action up to termination, aside from legal penalties (the POSH Act and Indian Penal Code provide for serious consequences, including imprisonment for offenders). Insighte is committed to providing a safe work environment for women and all genders.
+●          Non-Discrimination: As mentioned in Section 1.3, discrimination on the basis of any personal characteristic is not tolerated. Consultants should provide equal support to every child regardless of their background, and treat all colleagues fairly. Any incidence of discriminatory behavior or biased language in the workplace should be reported.
+●          Use of Social Media and Public Representation: Consultants should not post or share any content related to Insighte’s work, clients, or confidential information on social media without explicit permission. Taking photos or videos of children during sessions for personal use is strictly prohibited – any media for official use (like a success story) requires parental consent and approval from management. When in doubt, consult HR before posting anything related to work. Additionally, consultants are advised not to engage with media or make public statements on behalf of Insighte unless authorized. Refer any inquiries to the appropriate spokesperson.
+●          Safety Protocols: The safety of both the child and the consultant is paramount. Consultants should familiarize themselves with emergency procedures at their work site. In a school, know the evacuation plan, school nurse/first aid availability, etc. In a home setting, ensure basic safety (for example, keeping sharp objects away if working with a child who has behavioral issues, etc.). If a child has medical concerns (like seizures, allergies), get trained on the response plan from the parents. Always carry emergency contact numbers (parents’, mentors’, and Insighte office). For off-site activities (like taking a child to a playground), get prior parental permission and make sure a guardian or school staff is present if possible. Report any accidents, incidents, or near-misses to your Mentor or HR immediately (even if minor), so proper action can be taken.
+●          Working Environment: When working at a client’s home or school, maintain professionalism as if it is an extension of the workplace. Do not engage in activities unrelated to work (e.g., using the client’s personal computer, consuming anything without offer, etc.). Respect the client’s household or school rules. If any situation at the worksite makes you uncomfortable or hinders your ability to work (e.g., a safety hazard or interpersonal conflict), inform Insighte so we can address it.
+●          Integrity in Documentation: Consultants must keep accurate and timely records of their work. Session reports should be completed as required (typically after each session or daily/weekly as per program) and submitted via the designated platform (Google Classroom or others). These reports should reflect what actually occurred in sessions and progress notes honestly. If using tools like note-taking or transcription for meetings, ensure you protect any recordings or transcripts per confidentiality rules. Also log attendance meticulously (as mentioned).
+●          Use of Company Property: If consultants are provided any company property (e.g., an ID card, tablet, training materials), they must take care of it and return it upon contract end. Company email accounts or access to systems should be used responsibly for work purposes only. Do not share your login credentials with others. Misuse of company resources (like email for personal business, or accessing unauthorized information) is prohibited.
+●          Drugs and Intoxicants: Consultants must not be under the influence of alcohol or illicit substances during work hours or when attending to clients. This is grounds for immediate termination due to the safety implications. Smoking is also not permitted at client sites or during sessions (and if one must smoke outside, ensure no children are exposed and that it’s in an allowed area).
+●          Conflict of Interest: Consultants should avoid any activities that conflict with Insighte’s interests or could exploit their position. For example, consulting privately for an Insighte client outside the company’s knowledge, or referring Insighte clients to external services for personal gain, is not allowed. If you are pursuing any separate employment or education that might affect your availability or objectivity, discuss with HR to ensure no conflict.
+●          Positive Work Culture: Even though consultants often work off-site, they are part of the Insighte team. They should contribute to a positive culture by collaborating with peers (e.g., sharing successful techniques), respecting administrative staff, and embodying Insighte’s values in daily work. Harassment, gossip, or any behavior undermining team morale will be addressed. All consultants and employees are encouraged to be thoughtful, friendly, empathetic, honest, and generous (the core values) in practice as well as principle.
+ 
+2.8 Grievance Redressal and Support
+Insighte strives to maintain open channels for consultants to voice concerns, resolve issues, and seek support. Consultants should never feel alone in dealing with challenges – whether they are work-related or personal (to the extent it affects work), the company is there to help.
+●          Primary Support Contacts: Each consultant has a Mentor (or supervisor) assigned. The Mentor is the first point of contact for day-to-day issues, questions about handling a client situation, or any interpersonal problems within the school/team. Consultants should approach their Mentor readily – mentors are expected to listen and assist or escalate if needed. If the issue is administrative (e.g., payment query, need letter, etc.), or if it involves a concern about the mentor themselves, consultants can contact the HR Department by filling the grievance form and following the due process for the complaints. HR can be reached via email (hr@insighte.in) or phone, and is available for confidential consultations. For quick questions or minor updates, an official WhatsApp group or channel may exist, but serious issues should be discussed one-on-one.
+ 
+●          Regular Check-Ins: Certain mentor meetings, homecare meetings, case presentations, and internal trainings are part of Insighte’s service-quality framework. Consultants are expected to participate when these are linked to their active case, role, or agreed scope. Repeated non-participation may lead to a service-quality review, reduced allocation priority, payout delay for incomplete deliverables, or contract review.The company conducts weekly mentor meetings (often in the evenings, e.g. every Friday 7–8 PM) which consultants are expected to attend. These meetings are a forum to discuss cases, share success stories or difficulties, and for mentors to disseminate any announcements or training. It’s also a time where consultants can bring up common concerns or ask for peer advice in a group setting. In addition to group meetings, mentors might do periodic one-on-one check-ins with each consultant to gauge how things are going. We encourage consultants to be honest in these discussions – if you’re feeling burnt out, or having trouble with a particular child or parent, please speak up so we can find solutions (like adjusting the approach, providing extra help, etc.).
+●          Escalation of Issues: If a consultant feels that a serious issue is not being resolved by the mentor or immediate contacts, they have the right to escalate the matter. Insighte has an Escalation Matrix and a grievance form (an internal guideline) that specifies whom to contact next if an issue remains unsolved. For example, if an issue with a school’s administration is affecting your work and the mentor’s intervention hasn’t helped, it might be escalated to the Head of Operations or the COO depending on severity. Consultants can also escalate HR issues (like harassment or policy violations) directly to senior management if needed. The company ensures that raising a bona fide concern will not lead to any retaliation.
+
+
+●          Grievance Procedure: For formal grievances (such as a dispute, a complaint against a colleague, or dissatisfaction with some decision), consultants may put their concern in writing to HR. HR will arrange a meeting or inquiry to understand the issue. The process typically involves: acknowledging the grievance in writing, investigating the facts (including talking to other parties involved), and then communicating a decision or resolution. We aim to resolve most grievances amicably at the lowest level possible. If needed, a panel or the ICC (for harassment cases) will handle the investigation. For example, in a case of alleged harassment, the Internal Complaints Committee will follow the procedure laid out in the POSH Act for inquiry. For other disputes, a management representative and HR may jointly hear both sides and come to a resolution. The outcome (be it an apology, a change in assignment, disciplinary action for someone, policy change, etc.) will be documented and communicated.
+●          Access to Management: Consultants occasionally might feel the need to discuss something directly with upper management (co-founders or department heads). Insighte’s culture is relatively flat – consultants can reach out to higher-ups (for instance, emailing the CEO or COO) if it’s important. It is expected though that routine matters follow the chain (mentor → HR → then higher). But the option is there as a safety valve, especially if the issue is about one’s immediate supervisor or a sensitive topic.
+●          Support for Work Challenges: If a consultant is facing challenges with a particular child (for example, a child’s behavior is very difficult to manage, or progress is not being made), Insighte will provide additional support. This could include arranging a case conference (bringing in a senior psychologist to brainstorm interventions), providing extra training resources, or even rotating the consultant out for a short period to recover if needed. The goal is not to blame the consultant but to collaboratively solve the problem. Similarly, if there are issues like parent expectations misalignment or school cooperation problems, mentors and the operations team will step in to mediate those so the consultant isn’t left alone to handle it all.
+●          Personal Well-being: We recognize that working with special needs children can be both rewarding and stressful. The company encourages consultants to take care of their mental health. If a consultant feels overworked or emotionally drained, they should inform their mentor or HR. Options like a brief respite, peer support, or professional counseling (referrals can be provided) may be considered. We value the well-being of our therapists – you can’t pour from an empty cup.
+●          Team Communication: Consultants are typically included in team communications and groups (like a WhatsApp/ Telegram/ Discord group for all consultants, or an email list) for announcements and community building. These platforms can also serve as informal support – for example, consultants often share useful resources or celebrate successes there. Participation is encouraged, though not mandatory. It helps to reduce the isolation that can come from working in the field by keeping everyone connected.
+●          Reporting Misconduct: If a consultant observes any unethical or unsafe practice by anyone in the organization (be it a fellow consultant, a full-time staff, or even something concerning a client’s family that affects the child’s welfare), they should report it. We have a whistleblower encouragement – no adverse action will come to someone raising a genuine concern in good faith. Examples: witnessing.
+●          If another consultant doing something against policy, or noticing possible child abuse by someone at a school – these must be spoken up about. You can report confidentially to HR or directly to a director if needed.
+●          Conflict Resolution: In case of interpersonal conflicts (say, a consultant feels disrespected by a school teacher or has a disagreement with a fellow consultant on an approach), try to resolve it professionally first. Often a polite conversation clarifying miscommunications can solve it. If not resolved, bring in your mentor or HR as a neutral party to mediate. We aim to maintain harmony and will facilitate a discussion to reach common ground.
+●          Emergency Support: In any critical incident (for example, if a child under your care has a medical emergency, or if a consultant faces any safety threat while at work), Insighte’s team will support you fully. Always prioritize immediate appropriate action (medical help, personal safety) and notify the company as soon as possible. A member of management or HR will quickly step in to assist or relieve you as needed in such emergencies.
+●          Continuous Improvement: We treat feedback from consultants as valuable input for improving our policies and support systems. Consultants are encouraged to share suggestions – whether it’s about training topics you want, changes in policy that would help, or resources needed. You can do so in meetings or even anonymously through feedback forms. Insighte will periodically conduct surveys or invite feedback on what we can do better to support you. This open dialogue is part of our culture.
+●          Alumni & Post-Engagement: After a consultant’s engagement ends, we often invite them to remain connected through an alumni group or network. This network shares opportunities (some consultants might return for projects or refer others) and keeps ex-consultants informed of major Insighte developments. It’s also a way to continue peer support informally. For instance, we might share invites to workshops or webinars even with past consultants. Participation is voluntary but many appreciate remaining part of the Insighte community in this way.
+ 
+2.9 Separation and Termination
+While we strive for long and fulfilling collaborations with our consultants, circumstances may arise for a consultant or the company to end the engagement. Clear guidelines are in place to handle resignations, contract conclusions, and terminations fairly and legally.
+●          Contract Completion: If a consultant’s fixed contract term is ending (for example, the academic year is concluding), Insighte will discuss with the consultant in advance about renewal or closure. If the program will continue and both parties are satisfied, a renewal contract may be offered for the next term. If not, the contract will simply lapse on the end date. Consultants should still ensure a smooth wrap-up with their client (final reports, recommendations for the child, etc., as applicable). An experience certificate and relieving letter will be provided for the completed term (assuming all duties were fulfilled satisfactorily).
+●          Resignation by Consultant: If a consultant wishes to resign before the contract ends, they must give a minimum of 60 days’ notice in writing. The resignation should be submitted via email to the HR department with a copy to their Mentor/supervisor, stating the intended last working day. We require 60 days notice to ensure adequate time to transition the case to another consultant or adjust the child’s program (this notice period is part of the Consultant Agreement). In some cases, if 60 days is not feasible, the consultant should discuss with management; the company may at its discretion relieve earlier provided there is a suitable handover and possibly a payout in lieu of the remaining notice. If a consultant intends to discontinue their engagement with the Organization, they shall be mandatorily required to serve a notice period of two (2) months. In the event that the consultant seeks to shorten or waive any part of the prescribed notice period, the consultant shall be liable to pay compensation equivalent to the applicable remuneration for the unserved month(s) of the notice period, in accordance with the terms of the Consultant Agreement. During the notice period, consultants are expected to continue fulfilling their professional responsibilities and support a smooth transition of cases as directed by the Organization. 
+●          Notice Period Work and Payment: During the notice period, consultants are expected to continue performing their duties diligently and also focus on handing over responsibilities. Insighte’s policy is to withhold a portion of the final payments during notice to ensure completion of handover: usually, 85% of the fee is paid during notice months and the remaining 15% is released after the proper handover is completed. During the exit transition, 85% of the monthly consultant fee may be processed as scheduled. The remaining 15% is released after handover deliverables, no-dues, and asset return are completed.  During the transition period, consultants are expected to remain available for agreed services and handover. Unavailable days may be treated as non-service days and adjusted pro-rata. Also, consultants on notice are not eligible for paid leaves or long holiday pay – any absence will be unpaid. This is to prevent someone from using notice period to take extended time off. If a consultant needs a day off during notice for an emergency, it may be granted case-by-case but unpaid (and should not extend the end date unless mutually agreed).
+●          Handover Process: A smooth transition is critical. The exiting consultant must:
+o   Complete all pending documentation (session reports up to last day, progress summaries, etc.).
+o   Prepare a handover report summarizing the child’s current status, strategies that work, and any critical information the next consultant or the team should know.
+o   Train or orient the new consultant taking over (or at least have overlap sessions). Our policy recommends at least one week of overlap/handover sessions where the outgoing consultant introduces the incoming one to the child and the routine. If an immediate replacement isn’t found, the outgoing consultant should brief the mentor or any interim person stepping in. During transition the remuneration gets spilt between the previous therapist and the replacement assigned.
+o   Return any Insighte property (ID card, materials, etc.), and ensure the client returns any of Insighte’s materials in their possession.
+o   Clear any financial settlements (if the consultant has any advance or dues, sort those out).
+
+
+●          Exit Interview: HR will schedule an exit interview towards the end of the notice period (or contract). In this meeting, the consultant can share feedback about their experience, reasons for leaving, and suggestions for improvement. We value honest feedback and use it to improve conditions for others. The exit interview is typically conducted at the office or via a call and is confidential. It’s also an opportunity for the consultant to ask about any references or future opportunities.
+●          No Dues and Clearances: Before the final payment and relieving, the consultant must complete a No Due Certificate confirming they have no company property or pending advances and that all reports/obligations are fulfilled. (There is a form for this: No Due Certificate Form which needs to be filled and submitted to HR). The Finance team will verify any reimbursements or payments are settled. Once cleared, HR will process the relieving documents.
+●          Relieving & Experience Letters: Upon satisfactory completion of notice and handover, the consultant will receive an official Relieving Letter confirming their service period and that they have been relieved of duties. If the consultant has completed 6 months with Insighte and has served till the academic year end, they are also eligible for an Experience Certificate that details their role and tenure. (Experience letters are usually not given for very short stints, as per policy, to encourage a minimum commitment.) These letters are usually emailed or can be collected. HR will provide them once the No Due form is done, typically within a week of the last working day. We have standard templates for these. If a consultant leaves without proper notice or is terminated for cause, the company reserves the right to withhold experience/relieving letters or issue only a service certificate with dates (mentioning non-eligibility for detailed experience letter).
+●          Termination by Company: Insighte may terminate a consultant’s contract under the terms of the agreement. There are two broad scenarios:
+o   Termination without Cause (Discretionary): If for business reasons (e.g., a project ended, role redundancy, performance not a fit but not misconduct) the company decides to end the contract, we will provide notice or payment in lieu as per contract. The standard we follow is to give at least 7 days’ notice to consultants in such cases. This could happen near the end of an academic term if we know a renewal won’t be offered, or if funding issues arise. We strive to avoid this except when unavoidable. Consultants will be paid for all work done and receive appropriate letters.
+o   Termination with Cause (Misconduct or Breach): If a consultant is found to be in breach of contract terms or company policies, especially serious ones like misconduct, violation of child protection guidelines, ethical breaches, or abandonment of duties, the company may terminate the agreement immediately without notice. During the initial review period, Insighte may discontinue or reassign a consultant engagement for serious quality, conduct, safeguarding, confidentiality, or service-alignment concerns, as per the agreement. Causes for immediate termination include (but are not limited to): violating the Code of Conduct or Child Protection Policy, gross misconduct resulting in harm or risk (e.g., any form of abuse, theft or fraud, severe insubordination, etc.), habitual neglect of duty or unexplained absences (e.g., 7 consecutive days of absence without informing is considered job abandonment), or conviction of a criminal offense. In such cases, the contract can be ended summarily. Depending on severity, the consultant may forfeit any notice pay and may even be liable for damages. These situations are fortunately rare; we ensure due inquiry is made (the consultant would typically be given a chance to explain their side unless the situation is flagrantly clear). Documentation of the reasons is maintained.
+o   In any termination scenario, the consultant will be paid for the actual days worked up to termination (minus any penalties if applicable). Access to client sites and data will be cut off as of termination, and the consultant must return all materials. If termination is for cause, typically no recommendation or future engagement opportunity will be offered.
+●          Probationary Termination: As noted earlier, during the first 6 months (probation), the company can terminate if the consultant’s performance or conduct is unsatisfactory, usually with no notice or a shorter notice (this is in the contract clause 2.2). Similarly, if a consultant quits in probation without completing 6 months, they are liable for the training cost compensation (₹25,000 as specified along with serving a 2 month notice period). Additionally, leaving on probation (Less than 6 months) means the consultant will not receive an experience letter. These measures are in place because the initial investment in training is high and early turnover is disruptive. We encourage consultants to fulfill at least the initial term.
+●  Post-Termination Restrictions: The Consultant acknowledges and agrees that upon cessation of engagement with the Company, whether by resignation, termination, or otherwise, certain post-termination obligations shall continue to remain in full force and effect as per the terms of the Consultant Agreement.
+Accordingly, for a period of one (1) year immediately following the termination of the Agreement, the Consultant shall be expressly restricted from directly or indirectly engaging with, associating with, or rendering services to any client, institution, school, or any other entity forming part of Insighte’s service delivery ecosystem, wherein the Consultant was deployed, assigned, or had operational exposure during the course of their engagement with the Company. For 12 months, the consultant must not solicit or directly accept work from clients, families, schools, or stakeholders introduced through Insighte. Confidentiality and data protection obligations continue after exit. The consultant must not bypass Insighte to provide services to assigned clients/families/schools introduced through Insighte for 12 months, unless Insighte gives written approval. Breach of confidentiality, data misuse, client solicitation, or unauthorized direct engagement may lead to recovery of documented losses, contractual liquidated damages where enforceable, and legal remedies. For 12 months after exit, the consultant must not directly or indirectly solicit, accept private engagement from, or provide services outside Insighte to any client, family, school, or stakeholder introduced through an Insighte assignment, unless Insighte provides written approval. Confidentiality, data protection, and non-solicitation obligations continue after the engagement ends.
+
+
+This restriction shall include, without limitation, any form of employment, consultancy, contractual engagement, advisory role, or indirect association with the same school or institution where the Consultant was placed through the Company during the tenure of their engagement. Such engagement shall be deemed to constitute a direct conflict of interest and an impermissible continuation within the Company’s protected service ecosystem.
+The Consultant further agrees that they shall not solicit, induce, or accept any engagement from the said institution or any associated stakeholders of the same ecosystem in any capacity that may directly or indirectly interfere with the Company’s ongoing or prior service relationships.
+Any breach of the aforesaid post-termination restrictions shall be treated as a material breach of the Consultant Agreement. In such event, the Consultant shall be liable to pay liquidated damages amounting to ₹50,000/- (Rupees Fifty Thousand Only), without prejudice to the Company’s right to seek additional remedies, including injunctive relief, recovery of losses, and initiation of legal proceedings as deemed appropriate. The Company reserves all rights in this regard, and such provisions shall survive termination of the Agreement in accordance with the governing law and contractual terms.
+
+
+●          Final Settlement: The final payout (if any remains, including withheld portion of notice period pay, reimbursement claims pending, etc.) will be processed after all handover obligations are met and No Dues is submitted. Usually, within 7-14 days of the last working day, the final settlement is paid. This includes any reimbursable expenses outstanding and the release of the remaining 15% or so of notice period payment if applicable. Tax deduction on this final payment will be as per standard. The consultant will also receive Form 16 at the appropriate time for all TDS deducted in that financial year, to file their returns.
+●          Reference Requests: If the consultant in the future needs a reference (for higher studies or other jobs), Insighte will generally provide a basic reference or letter as requested, provided the consultant left in good standing (i.e., not terminated for cause and served proper notice). We note in our policy that references (like recommendation letters or reference calls) are generally provided only for those who were with us at least 6 months, which aligns with the experience letter rule. The procedure is to email HR for any reference needed, and HR will coordinate an appropriate response (often the direct supervisor or HR will be the reference contact). We also have a Consultant/Employee Referral Policy (for referring new candidates to Insighte, which is separate and covered below in the Employee section, but the concept of giving references externally about a former consultant is what we describe here). Please note that issuance of a Letter of Recommendation (LOR) is subject to multiple factors, including positive client feedback, mentor feedback, and the consultant’s adherence to all organizational policies and protocols during their tenure. Additionally, LORs and formal references are typically provided only to consultants who have completed a minimum of 6 months with Insighte, in line with our experience letter policy. Consultants may request a service certificate after meeting minimum engagement, documentation, handover, and conduct requirements. Recommendations are discretionary and based on service quality and client/team feedback.
+
+
+ 
+2.10 Bring Your Own Device (BYOD)
+As a growing startup, Insighte embraces flexibility and cost-efficiency. To support our operational agility during this stage, we follow a Bring Your Own Device (BYOD) approach. This allows employees to use personal devices (laptops, tablets, smartphones) for work, while maintaining data security, confidentiality, and professional standards.
+●          Scope: Applies to all employees, contractors, interns, and service providers accessing Insighte systems or data using personal devices.
+ 
+●          Approved Devices
+ 
+o   Smartphones (iOS/Android), Laptops (Windows/macOS), Tablets
+o   Devices must be updated, secured, and owned solely by the user.
+ 
+●          Permitted Uses
+o   Access to work communication (email, Bitrix24, Google Workspace)
+o   Participation in meetings, logging reports, submitting documentation
+●          Security Requirements
+o   Mandatory screen locks and password protection
+o   No jailbroken or rooted devices
+o   Use only authorized apps for work
+o   No local storage of client data; use cloud platforms only
+o   Avoid public Wi-Fi unless connected through VPN
+●          Privacy & Monitoring: Insighte does not access personal data. However, work app usage may be logged. In case of a suspected breach, limited review of device access may be initiated.
+ 
+●          Lost/Stolen Devices: Notify HR/IT within 24 hours of device loss. Remote wipe of company data may be initiated if needed.
+ 
+●          Reimbursement & IT Support: No reimbursements provided unless explicitly approved. IT support is limited to assisting with access and configuration of authorized tools.
+ 
+●          Employee Responsibilities
+o   Maintain professional use of device during work hours
+o   Do not share devices with others for work tasks
+o   Adhere to confidentiality, conduct, and data policies
+●          Violations: Non-compliance may lead to suspension of BYOD access, disciplinary action, or termination depending on severity.
+ 
+●          Transition Clause: Insighte intends to gradually transition to providing company-owned devices as we scale. This shift will be phased based on role priorities, budget availability, and operational needs. Until then, BYOD remains the default.
+By adhering to these separation guidelines, we ensure professionalism even at the end of engagements. Insighte values the contributions of each consultant and aims for a positive parting experience, with the door open for future collaboration if circumstances allow. Many of our consultants have returned for new projects or referred others, and we pride ourselves on maintaining respectful alumni relationships.
+The policies for Consultants above comprehensively cover the lifecycle from hiring to exit. Next, we outline the policies for Administrative/Full-Time Employees, which share some common elements but also include additional statutory benefits and company practices.
+ 
+3. Mentor Process Document
+4. INSIGHTE – Monthly Therapist Finance & Payout Policy
+ 
+Monthly Therapist Finance & Payout Timeline
+ 
+4.1 Important Rules
+ 
+• Missing the 27th invoice deadline automatically moves payment to the second payout cycle.
+•  InsighteCase App attendance data is final for leave calculation.
+• Undisclosed unpaid leave reported by a client will be adjusted in the next payout cycle.
+• All discrepancies must be raised only through the grievance form within the clarification window.
+• Verbal, WhatsApp, or email requests will not be considered for payout changes.
+ 
+     Date 
+	     What You Need to Do / Know
+	     27th 
+	     Upload therapist invoice (must match sessions conducted & approved leaves)
+	     1st 
+	     Client invoicing happens (automated)
+	     2nd 
+	     Therapist payout calculation
+	     4th 
+	     Primary payout (on-time invoices with no issues)
+	     5th–8th 
+	     Clarifications for reports, deductions, or mismatches via grievance form only
+	     9th–10th 
+	     Second payout cycle & approved leave discrepancy payouts
+	     15th & 20th 
+	      Reimbursements processed
+	     22nd–26th     (    5–6 PM)
+	      Admin clarification window (only for grievances already submitted)
+	 
+ 
+4.2 Therapist Finance Grievance Policy
+ 
+Purpose: To ensure timely payouts, reduce confusion, and maintain a clear, documented process for
+payment-related clarifications.
+Grievance Submission: All finance-related concerns must be raised via the official grievance form only.
+Submission Window: 5th to 8th of every month.
+Resolution: Approved corrections are processed in the second payout cycle or the next month, depending on
+timelines.
+Admin Window: 22nd–26th (5–6 PM) for explanation of outcomes and policy clarifications only.
+Applicability: This policy applies uniformly to all therapists.
+ 
+4.3 This explains how invoices, leaves, payouts, clarifications, and penalties work at Insighte
+Childcare. All therapists are expected to read and follow this policy carefully.
+·          Invoice Submission
+o   Invoices must be uploaded on or before the 27th of every month.
+o   Late submissions move payment to the second payout cycle.
+o   No changes can be made once billing is closed.
+·          Leave Declaration – Single Source of Truth
+o   Unpaid leaves mentioned in the invoice are final.
+o   Used for payout calculation and client billing.
+o   Leave data is cross-verified with  InsighteCase App (verification only).
+·          Leave Mismatch & Payout Impact
+o   If invoice and  InsighteCase App data do not match, payout moves to the 10th.
+o   Clarification must be raised via Grievance Form or email: accounts@insighte.in
+o   Informal communication is not accepted.
+·          Payout Cycles
+Primary Payout – 4th
+o   Invoice submitted on time
+o   Leave data matches
+o   No pending reports
+Second Payout – 9th–10th
+o   Late invoice
+o   Leave mismatch
+o   Missed clarification
+o   Delayed reports
+·          Clarification Policy
+o   22nd–26th every month
+o   5:00–6:00 PM
+o   Finance Manager available online
+o   Covers invoice, leave, and payout queries
+·          Missed Clarification Meetings
+o   Payout processed only on the 10th
+o   No backdated changes
+·          Undisclosed Leaves & Penalties
+o   Client-reported undisclosed leave results in double penalty
+o   Applies even if verbally communicated
+·          Report Submission
+o   Reports must be submitted on time
+o   Delays may cause payment holds or deductions
+o   Report clarifications: 5th–8th
+·          Reimbursements
+o   Processed on the 15th and 20th
+o   Status updated automatically
+·          10. Official Communication
+o   Use Grievance Form or email: accounts@insighte.in
+o   WhatsApp or verbal communication is not valid
+·          Final Statement
+o   Invoice accuracy is therapist’s responsibility
+o   Timelines are non-negotiable
+o   On-time, accurate invoices ensure predictable payout
+5. Inventory and Device Policy
+ 
+Purpose
+This policy defines how the company issues, tracks, and recovers physical devices and inventory, and ensures accountability, security, and effective management of company assets.
+Scope
+This policy applies to all employees, contractors, interns, and third parties who are issued or handle company-owned devices, tools, assets, or inventory items.
+ 
+ 
+5.1 Definitions
+Term
+	Definition
+	Device / Asset
+	Any hardware (laptop, desktop, mobile, tablet, monitor, peripherals, power adaptor, external drive, etc.) issued by or acquired by the company.
+	Inventory Item
+	NonIT items owned by the company (office stationery, furniture, tools, accessories, consumables, spare parts, etc.).
+	Inventory Log / Register
+	A record (e.g. Excel sheet, database) that tracks the items owned by the company, and a log of inflows / outflows.
+	Checkout / Issuance
+	Action of giving an item or device to an employee or contractor for use.
+	Return / Checkin
+	Action of having that item returned when no longer needed or upon end of employment.
+	 
+ 
+5.2 Device / Asset Policy
+●           Ownership & Responsibility
+o   All devices and assets issued remain the property of the company.
+o   The employee is responsible for the care, security, and appropriate usage of any device assigned to them.
+o   Devices should be used primarily for workrelated tasks; limited personal use may be allowed only if expressly permitted by management.
+o   Employees must not attempt to selfrepair or tamper with the internal hardware or software of the device (unless permitted by the company).
+●           Security & Usage Requirements
+o   Devices must be secured with strong passwords, or PINs.
+o   Operating system, security patches, antivirus, and firmware updates must be installed regularly.
+o   Encryption should be enabled for storage, wherever possible.
+o   Confidential data must not be stored in unsecured form; sensitive files should be encrypted or stored only on approved secured drives or cloud services.
+o   If the device supports remote management / Mobile Device Management (MDM), the employee agrees to allow remote wipe or lock in case of theft or loss.
+o   All incidents of loss, theft, or damage must be reported immediately to HR.
+Failure to report such incidents promptly, or providing false or incomplete information during reporting, may result in the employee being held personally liable for the replacement or repair of the device. In such cases, the company reserves the right to recover compensation equivalent to the repair or replacement cost through payroll deduction from the employee responsible for the damage.
+●           Issuance, Transfer & Return
+o   When an employee joins, HR team will issue a device or devices as per role requirements.
+o   A device issuance form must be signed by the employee, acknowledging receipt and agreement to this policy.
+o   If an employee’s role changes or they move internally, devices may be reissued; condition must be documented.
+o   On resignation, termination, or lapsing contract, the employee must return all issued devices in working condition.
+o   Upon return, the HR team will inspect, wipe data if needed, and refurbish or reassign.
+o   Failure to return devices may lead to deduction from final settlement or other disciplinary action.
+●           Damage, Loss & Replacement
+o   If damage occurs due to negligence or misuse, the employee may be held financially responsible (partial or full repair/replacement cost).
+o   If damage is accidental or arising from normal wear and tear, the company may cover repair costs at its discretion.
+o   Loss or theft must be reported immediately; if due to employee negligence, replacement cost may be borne by the employee.
+o   The HR team may enforce remote wipe in case of theft or loss.
+ 
+ 
+5.3 Inventory & Asset Management Policy
+●           Inventory Log / Register
+o   HR will maintain an inventory log / register (e.g. Excel, Google Sheets, or dedicated asset management software) listing all company assets (devices and inventory items).
+o   Each item in the register should include:
+•           Item description (model, make, serial number)
+•           Date of purchase / acquisition
+•           Assigned to (employee or department)
+•           Issuance date
+•           Expected return date (if applicable)
+•           Condition / remarks
+•           Location (office, warehouse, remote)
+•           Any accompanying accessories
+•           A unique item ID
+o   The inventory log must be updated immediately upon new acquisitions, disposals, transfers, issuances, or returns.
+●           CheckOut / CheckIn Process
+○          Whenever an item is taken (issued) or returned, a checkout / checkin log (could be part of inventory register or a separate sheet) must be maintained.
+○          This log should record:
+•           Employee name / identifier
+•           Item ID(s)
+•           Date and time of issuance
+•           Date and time of return
+•           Condition at issuance and return
+•           Signatures (employee and HR)
+o   HR must ensure the log is correctly filled each time.
+●           Periodic Audits & Reconciliation
+o   Physical audits shall be conducted at least once per quarter (or semiannually) to verify that actual inventory matches log records.
+o   Discrepancies (missing items, damaged items, unrecorded transfers) must be investigated, documented, and resolved.
+o   Audit results and corrective actions must be documented and submitted to management.
+●           PreExit Check & Recovery
+o   HR must ensure that, before exit/termination, all company devices and inventory items issued to the departing employee are returned and logged.
+o   A “clearance checklist” must be signed: the employee confirms they have returned all items, which the HR verifies.
+o   Devices must be returned in good working condition (reasonable wear and tear acceptable).
+o   Items should be returned to their designated storage places (cabinets, racks, drawers).
+o   Any missing or damaged items should be accounted for, and the employee may be held liable or remitted accordingly. if due to employee negligence, replacement cost may be borne by the employee.
+●           New Purchases, Disposals & Updates
+o   All new asset purchases must be approved by management and entered into the inventory log promptly.
+o   Before disposal of any item (e.g. obsolete, damaged beyond repair), proper approval must be obtained.
+o   Disposal or sale of assets must be documented, and the inventory log updated accordingly.
+o   When assets are repurposed or reassigned, corresponding updates in the register must be made.
+ 
+5.4 Roles & Responsibilities
+Role
+	Responsibilities
+	HR Team
+	Maintain the inventory register and checkout / checkin logs; coordinate audits; manage pre-exit clearance and ensure all items are recovered.
+	HR Team
+	Issue devices, manage repairs, handle data wiping, ensure security configuration, inspect returned devices, assign tags.
+	Employees / Users
+	Use devices properly, prevent damage or loss, immediately report incidents, return items when requested or upon exit, sign logs.
+	Managers / Team Leads
+	Ensure team members follow policy, assist in recovery of items from departing staff, and support compliance.
+	Top Management / Finance
+	Approve major asset procurements or disposals, review audit outcomes, decide on liability for damages or loss.
+	 
+ 
+5.5 Compliance, Enforcement & Exceptions
+o   Noncompliance with this policy may result in disciplinary action, up to termination, and/or financial deductions.
+o   Exceptions to this policy must be approved in writing by a senior manager and documented.
+o   The policy will be reviewed annually (or as needed) by management, and updates communicated to all staff.
+ 
+ 
+5.6 Policy Review & Updates
+o   It will be reviewed at least once a year or when there is a significant change in operations, headcount, or technology.
+o   Updates require approval from senior management.
+ 
+ 
+5.7 Data Handling & Spreadsheet Usage Policy
+To protect sensitive company information and maintain data integrity, all employees must follow these guidelines when handling company data, especially in Excel files or other spreadsheets:
+●           Data Access & Sharing
+o   Access to company data is role-based: Employees should only access files and data that are necessary for their job responsibilities.
+o   Do not share files externally (via email, cloud, or USB) without prior approval from your manager or data custodian.
+o   Spreadsheets containing sensitive or financial data must be stored only in approved company drives or folders (e.g. Google Drive, SharePoint, etc.), not on personal desktops or external drives.
+●           File Naming & Versioning
+o   Use clear and consistent file naming conventions to avoid confusion or overwriting (e.g., Inventory_Log_Q3_2025_v2.xlsx).
+o   When updating shared spreadsheets, always save a new version or use version control features to track changes and avoid data loss.
+●           Data Protection & Confidentiality
+o   Do not store personally identifiable information (PII) or confidential business data in unprotected spreadsheets.
+o   If necessary, files containing sensitive data must be password-protected or encrypted.
+o   Do not create or share unofficial backups of spreadsheets with company-sensitive data.
+●           Editing & Audit Trail
+○          For shared Excel or Google Sheets, enable change tracking or restrict editing access to avoid unauthorized modifications.
+○          Major changes to inventory, asset logs, or financial spreadsheets must be documented, with notes in the file or a change log.
+●           Deletion & Archiving
+○          Do not delete or permanently alter any spreadsheet unless authorized by HR or management.
+○          Archived versions of key files (inventory, asset logs, clearance checklists) should be maintained securely for at least 1 year or as per company retention policy.
+ 
+ 
+5.8 Company Accounts: Login & Password Guidelines
+To maintain the security of company systems and data, all employees are expected to follow the below rules when accessing and managing their company accounts:
+●           Login Notifications & Remote Access
+o   Inform HR or your manager when logging into company accounts (e.g., email, shared drives, project tools) from a new or personal device—especially if you are working remotely.
+o   Accessing company platforms from public or unsecured networks (e.g., cafes, airports) should be avoided; if necessary, use a VPN where possible.
+o   Do not allow others (friends, family, etc.) to use devices or sessions that are logged into company accounts.
+●           Password Changes
+o   If you change the password for any company account or tool (e.g., email, Drive, dashboards), you must immediately inform the HR, and the HOO especially if the account is shared or used by multiple team members.
+o   Passwords should be strong and meet company security standards:
+•           Minimum of 8 characters
+•           A mix of uppercase, lowercase, numbers, and special characters
+o   Never reuse passwords across multiple platforms or use your personal passwords for work accounts.
+●           Account Security Best Practices
+○          Enable two-factor authentication (2FA) wherever available.
+○          Do not share passwords or login credentials via email or chat without encryption.
+○          If you suspect any account compromise (e.g., unusual activity, unauthorized login), report it immediately to HR or IT.
+ 
+ 
+5.9 Intellectual Property & Ownership of Work
+●           Ownership of Work & Materials
+o   All accounts, documents, content, tools, code, data, designs, ideas, presentations, reports, or other materials created, generated, or developed by an employee during their employment—whether individually or as part of a team—shall be the sole property of the company.
+o   This applies regardless of whether the material was created during regular working hours or outside of them, as long as it was related to the employee’s role, responsibilities, or made using company time, tools, or resources.
+●           No Personal Use of Company Materials
+o   Employees are strictly prohibited from using any company-created or company-owned materials (including code, designs, presentations, strategy documents, or client data) for personal projects, freelance work, or sharing outside the company.
+o   All such materials must be stored only on company-approved platforms and not downloaded, copied, or retained for personal use after employment ends.
+●           Accounts and Access
+o   Any accounts created using a company email address or for business purposes (e.g., Slack, Notion, Figma, Google Workspace, CRM tools, etc.) are owned and controlled by the company, not the individual employee.
+o   Credentials and access must be shared with HR or team leads as needed, and must be handed over upon resignation or termination.
+o   Employees may not delete or transfer content, data, or files from such accounts without express written approval.
+●           Continuity & Handovers
+o   Upon resignation, termination, or project handover, employees must ensure that all project materials, documents, credentials, and relevant data are transferred to a designated colleague or manager.
+o   Failure to do so may be treated as misconduct or result in withheld dues until assets are recovered.
+ 
+o   Violation of this policy may lead to disciplinary action, legal action, or recovery of damages in case of unauthorized use or retention of company property or intellectual assets.
+ 
+ 
+5.10 Depreciation & Disposal Policy
+To manage assets effectively, the company follows a depreciation and disposal policy to determine asset value over time and the appropriate steps for asset retirement or disposal.
+●           Depreciation Policy
+o   Depreciation refers to the reduction in value of a company-owned asset over time due to usage, wear and tear, or obsolescence.
+o   For accounting and asset tracking purposes, the following standard depreciation timeline applies:
+ 
+Asset Type
+	Useful Life
+	Depreciation Method
+	Laptops/Desktops
+	3 years
+	Straight-line
+	Mobile Devices
+	2 years
+	Straight-line
+	Monitors/Peripherals
+	3 years
+	Straight-line
+	Office Furniture
+	5 years
+	Straight-line
+	Tools/Equipment
+	3–5 years
+	Straight-line
+	 
+Note: The company may update depreciation timelines based on market standards or internal evaluations.
+o   Depreciation is tracked internally for inventory management and financial planning purposes, and not necessarily for resale or transfer value.
+ 
+●           Asset Disposal Policy
+When an asset reaches the end of its useful life or becomes non-functional, the company may choose to dispose of it through proper procedures.
+Eligible Disposal Reasons:
+o   Asset is fully depreciated and no longer in use.
+o   Device is damaged beyond reasonable repair.
+o   Asset is obsolete or incompatible with current systems.
+o   Device poses a security or operational risk.
+Disposal Guidelines:
+o   Approval: Disposal of any asset must be approved in writing by management or the relevant department head.
+o   Data Wipe: All IT devices must undergo secure data erasure before disposal to prevent data leaks.
+o   Documentation: Each disposal must be recorded in the inventory log, stating the reason for disposal, date, and method.
+o   Asset Tagging: The disposed item should be marked as “disposed” or removed from active inventory tracking.
+●           Methods of Disposal
+The company may dispose of assets using any of the following methods, based on asset condition and management decision:
+o   Recycling: Eco-friendly disposal through certified e-waste vendors.
+o   Donation: Usable assets may be donated to NGOs or educational institutions with top management approval.
+o   Buyback/Trade-in: If vendors offer trade-in programs, eligible assets may be exchanged.
+o   Sale to Employees: In some cases, fully depreciated items may be sold to employees at fair market value with appropriate documentation.
+●           Non-Transferability of Assets
+Even after depreciation, assets remain company property unless officially sold or donated through approved channels. Employees may not keep, sell, or give away company-owned items without explicit written approval.
+6.         Insighte Language Policy
+      
+
+
+
+
+
+
+7. Annexure
+Policy Docs
+
+
+POSH Policy
+Consultant Grievance Form
+_CPP For Insighte Childcare.pdf
+No Due Letter
+Insighte Childcare Reimbursement Policy
+Mentor Process Document July 2025 – Insighte
+ Employee Referral Form
+Consultant Agreement-Updated one will be shared
+ 
+Policy Assistant 
+https://frisbee-hr-assistant-25922955048.us-west1.run.app/ 
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+ANNEXURE – I
+
+Policy on Case Presentations, Mentor Meetings, Homecare Meetings & Professional Conduct
+Effective Date: 02/2026
+1. Policy Framework
+1.1 This Policy sets forth the mandatory guidelines governing attendance, preparation, participation, accountability, and professional conduct in all Case Presentations, Mentor Meetings, Homecare Meetings, and Internal Trainings conducted by the organization. These meetings constitute an essential component of clinical supervision, professional development, quality assurance, and service standardization. Participation in such meetings is a core professional responsibility and forms part of the therapist’s defined role within the organization.
+1.2 This Policy shall apply uniformly to all mentees, mentors, and consultants associated with the organization, irrespective of their employment status, including but not limited to full-time, part-time, contractual, or individuals serving their notice period. All individuals covered under this Policy are required to adhere strictly to the expectations set forth herein.
+1.3 It shall be the sole responsibility of each mentee to independently track and remember all scheduled meetings, trainings, case presentations, and home-care presentations. Mentees are required to regularly review officially circulated schedules and presentation lists and ensure their availability and preparedness in accordance with the dates allotted to them. Mentors shall not be responsible for issuing reminders, follow-up messages, or personal notifications regarding scheduled sessions or presentation dates. Failure to track assigned schedules, oversight of dates, or forgetfulness shall not be accepted as valid reasons for absence, delay, or lack of preparation.
+1.4 Case Presentations and Homecare Presentations are mandatory professional requirements and are integral to clinical growth and service quality. Each mentee is required to prepare thoroughly for their allotted presentation date, ensuring that the presentation is structured, clinically accurate, comprehensive, and professionally delivered. Mentees must verify their assigned dates in advance and plan their work schedule accordingly. In the event that a mentee anticipates an inability to present on the allotted date, they must inform the mentor sufficiently in advance, providing a valid and justifiable reason. However, prior intimation does not automatically exempt the mentee from consequences unless expressly approved by management.
+1.5 Attendance in all mentor meetings, homecare meetings, case presentations, and internal trainings is mandatory. Certain coordination meetings, trainings, and case reviews are part of the agreed service-quality process. Non-participation may affect case allocation, service validation, and continuation of engagement. Repeated non-participation may lead to written concern, service-quality review, reduced allocation priority, or documented fee adjustment where the missed requirement was part of the agreed scope. One (1) formal warning will be issued if a mentee misses two (2) meetings/trainings within a calendar month. For every additional meeting missed thereafter in the same month, a deduction of Rs. 500 per meeting shall be applicable. In the event that a Case Presentation is missed despite prior advance notice, a deduction of Rs. 1000 shall be imposed. 
+1.6 All mentors and consultants are required to keep their video cameras ON for meetings conducted post 7:30 PM. All mentees are required to keep their video cameras ON for the entire duration of all meetings unless prior permission has been obtained due to unavoidable and legitimate circumstances. Video presence is considered a basic standard of professional engagement and accountability.
+1.7 Active participation during meetings is mandatory for all attendees. Participants are expected to engage meaningfully in discussions, provide constructive inputs, demonstrate attentiveness, and maintain professional decorum throughout the session. Passive attendance, lack of responsiveness, minimal interaction, or disengagement shall be considered a failure to meet professional expectations. Failure to keep the video ON, consistent lack of interaction, or visible disengagement may result in financial deductions, formal warnings, performance review discussions, or any other action deemed appropriate by management.
+1.8 Mentors shall provide periodic feedback and reviews regarding the mentee’s preparedness, participation quality, accountability, and professional conduct. If a mentee repeatedly fails to fulfill assigned responsibilities, demonstrates lack of preparation, or receives consistent negative feedback from mentors, the mentee may be called to the office for clarification. A formal performance discussion may be conducted, and corrective or disciplinary measures may be initiated as determined by management.
+1.9 The Management reserves the exclusive right to interpret, enforce, and amend the provisions of this Policy. Management may exercise discretion in exceptional circumstances and shall retain final authority in decisions related to deductions, warnings, disciplinary measures, and performance-related actions. All decisions made under this Policy shall be final and binding.
+1.10 Continued association with the organization shall be deemed as acknowledgment and acceptance of this Policy. Non-compliance with any provision outlined herein may result in financial, administrative, or disciplinary consequences, including but not limited to warnings, salary deductions, mandatory office clarifications, or further action as deemed necessary to uphold professional standards.
+This Annexure shall come into effect from 02/2026 and shall remain enforceable unless modified or withdrawn by the Management of Insighte Childcare Private Limited through written notification. All covered individuals are deemed to have read, understood, and accepted the terms contained herein as a condition of continued association with the organization.
+Absolutely. I’d compress it into a formal 15-clause policy while retaining the key legal protections and operational rules.
+ANNEXURE – II
+CONSULTANT LEAVE, ABSENCE, ATTENDANCE, RESCHEDULING, BILLING AND PAYMENT POLICY
+1. Purpose and Applicability
+This Policy establishes the terms governing leave, attendance, absence, session rescheduling, service continuity, billing, and consultant payment for consultants engaged by Insighte Childcare Private Limited (“Insighte” or the “Organization”). The Policy shall apply to LSA/Shadow assignments and, to the extent specifically provided herein, Homecare and Counselling assignments. The provisions applicable to each service model shall operate independently and shall be read in conjunction with the applicable Consultant Agreement, Statement of Work, Finance Policy, and other applicable organisational policies. In the event of any inconsistency, the applicable executed Consultant Agreement shall prevail to the extent of such inconsistency.
+2. System of Record
+The InsighteCase Portal shall constitute the official system of record for leave applications, leave balances, attendance, session status, session logs, medical documentation, rescheduling, package balances, and billing and payment verification. Every scheduled working day or session shall be supported by an appropriate recorded status, and consultants shall be responsible for ensuring that all records attributable to them are complete, accurate, and updated within the prescribed timelines. WhatsApp messages, telephone calls, or verbal communication shall not constitute a formal leave or absence record except where expressly accepted by Insighte due to an emergency or technical inability to access the Portal.
+3. LSA/Shadow Leave Entitlement
+A consultant engaged in an active LSA/Shadow assignment shall accrue one (1) paid Leave Credit upon completion of each full calendar month without availing leave, subject to satisfactory attendance and completion of all required service records. No Leave Credit shall accrue for any month in which personal, planned, emergency, medical, or unpaid leave is availed, except where otherwise expressly approved in writing by Insighte.
+4. Leave Credit Accumulation and Expiry
+A consultant may maintain a maximum balance of three (3) Leave Credits at any time, beyond which further accrual shall cease until an existing credit is utilised. Leave Credits shall remain valid only during the calendar year in which they are accrued and shall automatically lapse on 31 December of that year. Unutilised Leave Credits shall not be carried forward, encashed, transferred, or converted into monetary compensation. Leave Credits shall not be utilised during the consultant’s formal Notice Period.
+5. Planned Leave and Approval
+Planned leave shall be submitted through the InsighteCase Portal at least seven (7) calendar days prior to the proposed leave date, wherever reasonably practicable. Prior to submission, the consultant shall inform the relevant client and make reasonable arrangements to minimise disruption to service continuity. Client acknowledgement shall constitute confirmation of communication only and shall not constitute approval. Final approval shall remain with Insighte and shall be determined with reference to the available Leave Credit balance, notice requirements, client communication, child and service-continuity requirements, and operational feasibility. Submission of a request or communication to the client shall not, by itself, constitute approval of leave.
+6. School Holidays and Client Breaks
+Scheduled school holidays or client breaks shall not automatically constitute consultant leave. Any additional working days for which a consultant seeks leave shall be subject to the applicable Leave Credit balance and the prescribed approval process. Retrospective application of Leave Credits after commencement of the relevant holiday or client break shall not ordinarily be permitted. Any work, training, meeting, documentation, or continuity responsibility scheduled during such period shall remain applicable unless the consultant has obtained formal approval for leave.
+7. Emergency and Medical Leave
+In the event of an emergency or medical exigency, the consultant shall notify the client and Insighte at the earliest reasonably practicable opportunity and shall update the InsighteCase Portal as soon as reasonably possible. Medical absence of three (3) or more consecutive days may require submission of a valid medical certificate, prescription, or other supporting documentation. Subject to verification, certified medical leave may be adjusted against available LSA/Shadow Leave Credits up to a maximum of three (3) paid days, and any excess absence shall ordinarily be treated as unpaid unless otherwise approved in writing by Insighte. Medical documentation shall be treated as confidential and accessed only by authorised personnel for legitimate organisational purposes.
+8. Half-Day or Shortened Service
+No separate half-day Leave Credit shall ordinarily be recognised. Where a consultant is unable to complete the scheduled service, the consultant shall inform the client and seek an alternative arrangement. A shortened service shall be treated as completed only where the client has agreed to the revised arrangement, applicable service requirements have been satisfied, and the revised arrangement is supported by written or Portal-based records. In the absence of such confirmation, the matter shall be treated in accordance with the applicable leave or unpaid-absence provisions.
+9. Homecare and Counselling Leave and Payment
+Homecare and Counselling assignments are session-based services and shall not carry paid Leave Credits or accumulated leave entitlements. LSA/Shadow Leave Credits shall not be transferred, applied, or utilised towards missed Homecare or Counselling sessions. Consultant remuneration for Homecare and Counselling services shall be based on validated sessions actually completed, subject to the applicable Consultant Agreement and service terms.
+10. Homecare and Counselling Absence and Rescheduling
+Planned unavailability for Homecare or Counselling sessions shall, wherever reasonably practicable, be communicated to the client and recorded on the InsighteCase Portal at least seven (7) calendar days before the scheduled session. In an emergency, the consultant shall notify the client and Insighte as soon as reasonably practicable and subsequently update the Portal. A missed session may be rescheduled with client consent and subject to applicable service terms, with the revised date recorded on the Portal. A rescheduled session shall become payable only upon actual completion, attendance verification, completion of required session documentation, and billing validation.
+11. Package and Individual Session Billing
+For package-based Homecare and Counselling services, consultant payment shall be reconciled against validated sessions actually delivered. Receipt of a client package payment shall not, by itself, establish an entitlement to consultant payment for an undelivered session. For individually billed services, only completed and validated sessions shall ordinarily be billed to the client and paid to the consultant. An undelivered consultant session shall not ordinarily be billed or paid; where such session is subsequently rescheduled and completed, it shall become eligible for billing and payment following validation.
+12. Client Cancellation and Child Absence
+Consultant absence shall be recorded separately from client cancellation, child absence, or client no-show. Where a session is cancelled or missed due to the client or child, the applicable client-cancellation or no-show provisions shall govern billing and payment. A consultant shall not be subjected to a deduction applicable to consultant absence where the verified cancellation was attributable to the client, subject to the applicable service agreement.
+13. Unreported Absence and Deductions
+For LSA/Shadow assignments, an absence may be treated as unpaid where the prescribed notice was not provided, leave was not recorded, approved leave was not followed, required documentation was not submitted, or mandatory attendance records were not maintained. For Homecare and Counselling services, an undelivered session attributable to consultant absence shall not form part of the payable session count, and no additional double deduction shall ordinarily be imposed where the consultant has already received no payment for that undelivered session. Where expressly permitted under the applicable Consultant Agreement and Finance Policy, an undisclosed absence may attract a double deduction following verification and an opportunity for the consultant to provide an explanation. Any such deduction shall be communicated in writing and calculated in accordance with the applicable contractual terms. No deduction shall be imposed solely due to a technical Portal error where credible evidence establishes that the consultant appropriately communicated or recorded the relevant status.
+14. Repeated Absence and Service Continuity
+Repeated, unreported, last-minute, or otherwise material absences that adversely affect service continuity, client confidence, documentation, or service quality may be referred for formal review. Following review of the circumstances and available evidence, Insighte may implement a support or continuity plan, additional supervision, Performance Improvement Plan, case reassignment, or other contractual or administrative action permitted under the applicable Consultant Agreement. For planned LSA/Shadow leave of fifteen (15) or more consecutive days, Insighte may consider replacement support subject to operational and clinical feasibility, and consultants shall provide at least fifteen (15) working days’ advance notice wherever reasonably practicable. Homecare and Counselling replacement or reassignment shall be assessed independently based on the number of affected sessions, continuity requirements, client needs, and operational feasibility.
+15. Governance, Compliance and Amendment
+HR, Operations, Finance, and the relevant Clinical or Operational teams shall be responsible for administering this Policy within their respective functions and maintaining appropriate records. Failure to comply with this Policy may result in administrative, financial, operational, performance, or contractual action, subject to the applicable Consultant Agreement and applicable law. No material leave, payment, billing, deduction, or service requirement shall be amended solely through an informal communication; material amendments shall be documented, version-controlled, formally communicated, and acknowledged where required. Insighte reserves the right to interpret, amend, suspend, replace, or withdraw this Policy in accordance with operational requirements, contractual obligations, and applicable law. Any exception to this Policy shall require prior written approval from an authorised representative of Insighte.
+Governing Principle: For LSA/Shadow assignments, Leave Credits shall be earned and utilised strictly in accordance with this Policy. For Homecare and Counselling assignments, consultant payment shall ordinarily be linked to validated sessions actually delivered. Recording an absence shall not, by itself, create an entitlement to payment for an undelivered session.
