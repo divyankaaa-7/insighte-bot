@@ -7,7 +7,32 @@ import { GoogleGenAI } from '@google/genai';
 import multer from 'multer';
 import { checkConsultantQueryingEmployeePolicy, checkIsOutOfDomain, retrievePolicyContext, validateEmployeeId, generateLocalPolicyResponse } from './src/utils/ragEngine';
 import { INITIAL_CONSULTANT_POLICIES, INITIAL_EMPLOYEE_POLICIES, INSIGHTE_COMPANY_PROFILE } from './src/data/defaultPolicies';
-import { PolicyCategory, PolicyRole } from './src/types';
+import {
+  DocumentPage,
+  DraftPolicyModule,
+  PolicyCategory,
+  PolicyDocumentRecord,
+  PolicyProvision,
+  PolicyRole
+} from './src/types';
+import {
+  buildBuiltinDocuments,
+  computeFingerprint,
+  createProvisionVersionSnapshot,
+  flattenProvisions,
+  hydrateCategoryStructure,
+  hydratePolicies,
+  normalizePolicyText,
+  rebuildCategoryDerivedFields
+} from './src/utils/policyHierarchy';
+import {
+  buildPagesFromPlainText,
+  classifyExtractedModules,
+  deduplicateModularExtractions,
+  detectDocumentDuplicate,
+  formatPagesWithMarkers,
+  commitApprovedDraftModules
+} from './src/utils/policyIntelligence';
 
 dotenv.config();
 
@@ -17,6 +42,7 @@ const isProduction = process.env.NODE_ENV === 'production';
 const feedbackFilePath = path.resolve(process.cwd(), 'data', 'feedback.json');
 const policiesFilePath = path.resolve(process.cwd(), 'data', 'policies.json');
 const deletedPoliciesFilePath = path.resolve(process.cwd(), 'data', 'deleted-policies.json');
+const policyDocumentsFilePath = path.resolve(process.cwd(), 'data', 'policy-documents.json');
 const uploadsTmpDir = path.resolve(process.cwd(), 'data', 'uploads_tmp');
 const adminSessions = new Map<string, number>();
 const adminSessionDurationMs = 8 * 60 * 60 * 1000;
@@ -30,18 +56,23 @@ interface DeletedPolicy {
   originalPageNumber: number;
   originalIndex: number;
   deletedAt: string;
+  deletedProvision?: PolicyProvision;
+  parentModuleTitle?: string;
 }
 
 function normalizePolicies(policies: PolicyCategory[]): PolicyCategory[] {
-  const indexed = policies.map((policy, index) => ({
-    policy: {
+  const indexed = policies.map((policy, index) => {
+    const hydrated = hydrateCategoryStructure({
       ...policy,
       sourcePageNumber: Number.isFinite(policy.sourcePageNumber)
         ? Number(policy.sourcePageNumber)
         : policy.pageNumber
-    },
-    index
-  }));
+    });
+    return {
+      policy: hydrated,
+      index
+    };
+  });
   const normalized: PolicyCategory[] = [];
 
   for (const policyType of ['consultant', 'employee'] as const) {
@@ -115,6 +146,23 @@ async function persistDeletedPolicies(policies: DeletedPolicy[]): Promise<void> 
   await writeFile(deletedPoliciesFilePath, JSON.stringify(policies, null, 2), 'utf8');
 }
 
+async function readPolicyDocuments(): Promise<PolicyDocumentRecord[]> {
+  try {
+    const raw = await readFile(policyDocumentsFilePath, 'utf8');
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) throw new Error('Policy documents data file must contain an array.');
+    return parsed as PolicyDocumentRecord[];
+  } catch (error) {
+    if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') return [];
+    throw error;
+  }
+}
+
+async function persistPolicyDocuments(documents: PolicyDocumentRecord[]): Promise<void> {
+  await mkdir(path.dirname(policyDocumentsFilePath), { recursive: true });
+  await writeFile(policyDocumentsFilePath, JSON.stringify(documents, null, 2), 'utf8');
+}
+
 // Safe delete of a temp file — suppresses errors so upload flow never breaks
 async function safeDeleteTmp(filePath: string): Promise<void> {
   try { await unlink(filePath); } catch { /* ignore */ }
@@ -166,11 +214,12 @@ const readChatFeedback = async (): Promise<ChatFeedback[]> => {
 app.use(express.json({ limit: '10mb' }));
 
 // In-memory policy storage — seeded from disk on startup, falls back to bundled defaults
-let activePolicies: PolicyCategory[] = [
+let activePolicies: PolicyCategory[] = hydratePolicies([
   ...INITIAL_CONSULTANT_POLICIES,
   ...INITIAL_EMPLOYEE_POLICIES
-];
+]);
 let deletedPolicies: DeletedPolicy[] = [];
+let policyDocuments: PolicyDocumentRecord[] = [];
 
 // Load persisted policies from disk before server starts accepting requests
 // Persisted policies replace defaults entirely so admin edits survive restarts
@@ -184,6 +233,9 @@ async function loadPersistedPoliciesIntoMemory(): Promise<void> {
     console.log(`No persisted policies found — using ${activePolicies.length} built-in defaults`);
   }
   deletedPolicies = await readDeletedPolicies();
+  const persistedDocs = await readPolicyDocuments();
+  policyDocuments = persistedDocs;
+  console.log(`Loaded ${policyDocuments.length} uploaded policy documents from data/policy-documents.json`);
 }
 
 // Initialize Gemini SDK with User-Agent telemetry
@@ -212,6 +264,44 @@ app.get('/api/health', (req, res) => {
 
 app.get('/api/policies', (_req, res) => {
   res.json({ policies: activePolicies });
+});
+
+function hasAdminSession(req: express.Request): boolean {
+  const session = getAdminSession(req);
+  const expiresAt = session ? adminSessions.get(session) : undefined;
+  return Boolean(session && expiresAt && expiresAt > Date.now());
+}
+
+app.get('/api/documents', (req, res) => {
+  const role = String(req.query.role || 'consultant');
+  const employeeId = String(req.query.employeeId || '');
+  const canAccessEmployee = hasAdminSession(req) || (role !== 'consultant' && validateEmployeeId(employeeId));
+
+  const builtinDocs = buildBuiltinDocuments(activePolicies);
+  const combined = [...policyDocuments, ...builtinDocs];
+  const visibleDocs = combined
+    .filter(doc => doc.policyType === 'consultant' || canAccessEmployee)
+    .map(({ pages: _pages, ...meta }) => meta);
+
+  res.json({ documents: visibleDocs });
+});
+
+app.get('/api/documents/:id', (req, res) => {
+  const docId = req.params.id;
+  const role = String(req.query.role || 'consultant');
+  const employeeId = String(req.query.employeeId || '');
+  const canAccessEmployee = hasAdminSession(req) || (role !== 'consultant' && validateEmployeeId(employeeId));
+
+  const builtinDocs = buildBuiltinDocuments(activePolicies);
+  const doc = policyDocuments.find(d => d.id === docId) || builtinDocs.find(d => d.id === docId);
+
+  if (!doc) {
+    return res.status(404).json({ message: 'Policy document not found.' });
+  }
+  if (doc.policyType === 'employee' && !canAccessEmployee) {
+    return res.status(403).json({ message: 'Employee verification or administrator login is required to view this document.' });
+  }
+  return res.json({ document: doc });
 });
 
 // Employee validation endpoint
@@ -433,6 +523,35 @@ app.post('/api/admin/deleted-policies/restore', async (req, res) => {
           .filter(entry => entry.originalPolicyType === policyType)
           .sort((a, b) => a.originalIndex - b.originalIndex);
         for (const entry of group) {
+          if (entry.deletedProvision) {
+            const prov = entry.deletedProvision;
+            const duplicateProv = nextActive.some(mod =>
+              (mod.subtopics || []).some(sub => sub.provisions.some(p => p.id === prov.id))
+            );
+            if (duplicateProv) {
+              throw new Error('A selected provision already exists in its policy book and cannot be restored twice.');
+            }
+            const parentIdx = nextActive.findIndex(mod => mod.id === entry.policy.id && mod.policyType === policyType);
+            if (parentIdx >= 0) {
+              const parentMod = hydrateCategoryStructure(nextActive[parentIdx]);
+              const subtopics = (parentMod.subtopics || []).map(s => ({ ...s, provisions: [...s.provisions] }));
+              let targetSub = subtopics.find(s => s.id === prov.subtopicId || s.title.toLowerCase() === prov.subtopicTitle.toLowerCase());
+              if (!targetSub) {
+                targetSub = {
+                  id: prov.subtopicId || `${parentMod.id}__sub_${subtopics.length + 1}`,
+                  moduleId: parentMod.id,
+                  title: prov.subtopicTitle || entry.policy.title,
+                  sourcePageNumber: prov.sourcePageNumber,
+                  provisions: []
+                };
+                subtopics.push(targetSub);
+              }
+              targetSub.provisions.push({ ...prov, parentModuleId: parentMod.id, parentModuleTitle: parentMod.title });
+              nextActive[parentIdx] = rebuildCategoryDerivedFields({ ...parentMod, subtopics });
+              continue;
+            }
+          }
+
           const positions = nextActive
             .map((policy, index) => ({ policy, index }))
             .filter(({ policy }) => policy.policyType === policyType);
@@ -511,6 +630,7 @@ app.post('/api/admin/upload-policy', upload.single('file'), async (req, res) => 
 
   const ext = path.extname(file.originalname).toLowerCase();
   let extractedText = '';
+  let pages: DocumentPage[] = [];
 
   try {
     if (ext === '.pdf') {
@@ -520,7 +640,15 @@ app.post('/api/admin/upload-policy', upload.single('file'), async (req, res) => 
       if (typeof pdfModule.PDFParse === 'function') {
         const parser = new pdfModule.PDFParse({ data: buffer });
         const result = await parser.getText();
-        extractedText = (result?.text || '').trim();
+        if (Array.isArray(result?.pages) && result.pages.length > 0) {
+          pages = result.pages
+            .map((p: any, idx: number) => ({
+              pageNumber: typeof p?.num === 'number' && p.num > 0 ? p.num : idx + 1,
+              text: String(p?.text || '').trim()
+            }))
+            .filter((p: DocumentPage) => p.text.length > 0);
+        }
+        extractedText = (result?.text || '').trim() || pages.map(p => p.text).join('\n\n');
         if (typeof parser.destroy === 'function') {
           await parser.destroy();
         }
@@ -536,6 +664,9 @@ app.post('/api/admin/upload-policy', upload.single('file'), async (req, res) => 
           message: 'This PDF appears to be scanned (image-only) and contains no extractable text. Please use a text-based PDF.'
         });
       }
+      if (pages.length === 0) {
+        pages = buildPagesFromPlainText(extractedText);
+      }
     } else if (ext === '.docx') {
       const mammoth = await import('mammoth');
       const result = await mammoth.extractRawText({ path: file.path });
@@ -544,12 +675,14 @@ app.post('/api/admin/upload-policy', upload.single('file'), async (req, res) => 
         await safeDeleteTmp(file.path);
         return res.status(422).json({ success: false, message: 'Could not extract text from this DOCX file. It may be empty or protected.' });
       }
+      pages = buildPagesFromPlainText(extractedText);
     } else if (ext === '.txt') {
       extractedText = (await readFile(file.path, 'utf8')).trim();
       if (!extractedText) {
         await safeDeleteTmp(file.path);
         return res.status(422).json({ success: false, message: 'The uploaded text file is empty.' });
       }
+      pages = buildPagesFromPlainText(extractedText);
     } else {
       await safeDeleteTmp(file.path);
       return res.status(400).json({ success: false, message: 'Unsupported file type. Please upload a PDF, DOCX, or TXT file.' });
@@ -563,6 +696,10 @@ app.post('/api/admin/upload-policy', upload.single('file'), async (req, res) => 
       fileName: file.originalname,
       wordCount: extractedText.split(/\s+/).filter(Boolean).length,
       charCount: extractedText.length,
+      pageCount: pages.length,
+      pages,
+      contentHash: computeFingerprint(extractedText),
+      normalizedHash: computeFingerprint(normalizePolicyText(extractedText)),
       text: extractedText
     });
   } catch (err: any) {
@@ -777,7 +914,7 @@ function isGeminiQuotaError(err: any): boolean {
   return false;
 }
 
-// ─── Analyze: send extracted text to Gemini → return structured categories ─
+// ─── Analyze: send extracted text to Gemini → return modular hierarchy + diff ─
 app.post('/api/admin/analyze-policy', async (req, res) => {
   if (!requireAdminSession(req, res)) return;
 
@@ -793,7 +930,17 @@ app.post('/api/admin/analyze-policy', async (req, res) => {
     });
   }
 
-  const { text, policyType }: { text: string; policyType: 'consultant' | 'employee' } = req.body;
+  const {
+    text,
+    pages,
+    fileName,
+    policyType
+  }: {
+    text: string;
+    pages?: DocumentPage[];
+    fileName?: string;
+    policyType: 'consultant' | 'employee';
+  } = req.body;
 
   if (!text || typeof text !== 'string' || text.trim().length < 50) {
     return res.status(400).json({ success: false, message: 'Extracted text is too short to analyze.' });
@@ -802,11 +949,117 @@ app.post('/api/admin/analyze-policy', async (req, res) => {
     return res.status(400).json({ success: false, message: 'policyType must be "consultant" or "employee".' });
   }
 
+  const docFileName = (typeof fileName === 'string' && fileName.trim()) ? fileName.trim() : 'Uploaded Policy Document';
+  const documentId = `doc-${policyType}-${Date.now()}`;
+  const normalizedPages = Array.isArray(pages) && pages.length > 0 ? pages : buildPagesFromPlainText(text.trim());
+  const documentDuplicate = detectDocumentDuplicate(text.trim(), policyType, docFileName, policyDocuments, activePolicies);
+
+  // Fast deterministic path for exact document duplicates with active modules
+  if (documentDuplicate.status === 'exact_duplicate' && documentDuplicate.matchedDocumentId) {
+    const matchedModules = activePolicies
+      .filter(p => p.policyType === policyType && p.documentId === documentDuplicate.matchedDocumentId)
+      .map(hydrateCategoryStructure);
+
+    if (matchedModules.length > 0) {
+      let duplicateCount = 0;
+      let totalSubtopics = 0;
+      const draftModules: DraftPolicyModule[] = matchedModules.map(mod => {
+        const subtopics = (mod.subtopics || []).map(sub => {
+          totalSubtopics++;
+          return {
+            id: `dup-sub-${sub.id}`,
+            code: sub.code,
+            title: sub.title,
+            summary: sub.summary,
+            sourcePageNumber: sub.sourcePageNumber ?? mod.sourcePageNumber ?? mod.pageNumber,
+            provisions: sub.provisions.map(prov => {
+              duplicateCount++;
+              return {
+                id: `dup-prov-${prov.id}`,
+                title: prov.title,
+                content: prov.content,
+                conditions: [...prov.conditions],
+                eligibilityRequirements: [...prov.eligibilityRequirements],
+                exceptions: [...prov.exceptions],
+                keywords: [...prov.keywords],
+                sourcePageNumber: prov.sourcePageNumber,
+                pageNumbers: prov.pageNumbers,
+                sourceReference: prov.sourceReference,
+                ambiguityFlag: prov.ambiguityFlag,
+                confidence: 1,
+                approved: false,
+                edited: false,
+                matchStatus: 'exact_duplicate' as const,
+                similarityScore: 1,
+                matchedProvisionId: prov.id,
+                matchedModuleId: mod.id,
+                matchedSubtopicId: sub.id,
+                previousProvision: prov
+              };
+            })
+          };
+        });
+        return {
+          id: `dup-mod-${mod.id}`,
+          title: mod.title,
+          categoryName: mod.categoryName || mod.title,
+          policyType,
+          pageNumber: mod.sourcePageNumber ?? mod.pageNumber,
+          summary: mod.summary,
+          keywords: mod.keywords,
+          confidence: 1,
+          matchStatus: 'exact_duplicate' as const,
+          matchedModuleId: mod.id,
+          subtopics
+        };
+      });
+
+      return res.json({
+        success: true,
+        documentId: documentDuplicate.matchedDocumentId,
+        fileName: docFileName,
+        pages: normalizedPages,
+        documentDuplicate,
+        draftModules,
+        stats: {
+          totalModules: draftModules.length,
+          totalSubtopics,
+          totalProvisions: duplicateCount,
+          newCount: 0,
+          duplicateCount,
+          modifiedCount: 0,
+          conflictCount: 0
+        },
+        drafts: [],
+        wasTruncated: false,
+        totalChunks: 0,
+        processedChunks: 0
+      });
+    }
+  }
+
   isDocumentAnalysisInProgress = true;
   try {
-    // Split large documents into manageable sections before sending them to Gemini.
-    const chunks = splitTextIntoChunks(text.trim(), 85000, 3000);
-    const allRawCategories: any[] = [];
+    // Annotate pages so Gemini sees exact original page numbers in every chunk
+    const annotatedText = formatPagesWithMarkers(normalizedPages) || text.trim();
+    const rawChunks = splitTextIntoChunks(annotatedText, 60000, 2500);
+    // Ensure chunks that start mid-page retain the last known page marker header
+    const pageRegex = /--- \[ORIGINAL PAGE (\d+)\] ---/g;
+    let lastSeenPage = 1;
+    const chunks = rawChunks.map(chunk => {
+      const startsWithMarker = chunk.trimStart().startsWith('--- [ORIGINAL PAGE');
+      const chunkWithHeader = startsWithMarker
+        ? chunk
+        : `--- [ORIGINAL PAGE ${lastSeenPage} (continued)] ---\n${chunk}`;
+      let m: RegExpExecArray | null;
+      while ((m = pageRegex.exec(chunk)) !== null) {
+        const p = parseInt(m[1], 10);
+        if (Number.isFinite(p) && p > 0) lastSeenPage = p;
+      }
+      return chunkWithHeader;
+    });
+
+    const allRawModules: any[] = [];
     let failedChunks = 0;
     const chunkErrors: string[] = [];
     let quotaExceeded = false;
@@ -814,86 +1067,105 @@ app.post('/api/admin/analyze-policy', async (req, res) => {
 
     const analysisConcurrency = 2;
     for (let batchStart = 0; batchStart < chunks.length; batchStart += analysisConcurrency) {
-      const batchResults: { categoryList: any[]; error: any | null }[] = await Promise.all(
+      const batchResults: { moduleList: any[]; error: any | null }[] = await Promise.all(
         chunks.slice(batchStart, batchStart + analysisConcurrency).map(async (chunk, offset) => {
           const i = batchStart + offset;
           const partHeader = chunks.length > 1 ? ` (Part ${i + 1} of ${chunks.length})` : '';
 
-          const analysisPrompt = `You are an expert HR policy analyst for "Insighte" (Child Development & Inclusive Education).
+          const analysisPrompt = `You are an expert HR & Legal Policy Analyst for "Insighte" (Child Development & Inclusive Education).
 
-Your task: Read the following policy document text${partHeader} and extract distinct policy categories from it.
+Your task: Perform DEEP, COMPLETE MODULAR POLICY EXTRACTION on the following ${policyType.toUpperCase()} policy document text${partHeader}.
+DO NOT merely summarize the document. Transform EVERY rule, clause, condition, procedure, eligibility requirement, deadline, numerical limit, and exception into a structured hierarchical knowledge base.
 
-For each category found, return a JSON object with these exact fields:
-- "title": string — clear, professional category name (e.g. "Leave & Attendance Policy")
-- "pageNumber": number — estimated page/section number (start from ${i + 1} if unknown)
-- "summary": string — 1-2 sentence plain-English summary of what this section covers
-- "content": string — core policy clauses, rules, procedures, and key details for this category (concise, clear, and focused on substantive rules)
-- "keywords": string[] — 5 to 8 lowercase keywords for search retrieval
-- "confidence": number — your confidence from 0.0 to 1.0 that this is a distinct policy category
+Hierarchy to extract:
+Parent Policy Module -> Subtopics -> Individual Policy Provisions
 
-The policyType for ALL categories in this document is: "${policyType}"
+Return a JSON array of Parent Policy Modules. Each module object MUST have:
+- "title": string — concise parent policy module name discovered from the document (e.g., "Carry Forward Policy", "Leave Encashment Policy")
+- "categoryName": string — broad domain category (e.g., "Leave Management", "Conduct & Safeguarding", "Compensation")
+- "pageNumber": number — first original page number where this module appears (from the "--- [ORIGINAL PAGE N] ---" markers)
+- "summary": string — 1-2 sentence scope of this parent module
+- "keywords": string[] — 4 to 8 lowercase search keywords
+- "confidence": number — 0.0 to 1.0
+- "subtopics": array of subtopic objects, each having:
+  - "code": string — hierarchical number such as "1.1", "1.2", etc.
+  - "title": string — clear subtopic title (e.g., "Eligibility for Carry Forward", "Carry Forward Limits")
+  - "summary": string — brief 1-sentence description of the subtopic
+  - "sourcePageNumber": number — exact original page number from "--- [ORIGINAL PAGE N] ---"
+  - "provisions": array of individual policy provision objects, each having:
+    - "title": string — specific rule/provision title
+    - "content": string — detailed, faithful explanation of the rule preserving original terminology, exact numbers, timelines, approvals, and obligations
+    - "conditions": string[] — explicit prerequisites, timelines, approval conditions, or procedural requirements (empty array [] if none)
+    - "eligibilityRequirements": string[] — who this applies to or qualification criteria (empty array [] if none)
+    - "exceptions": string[] — explicit exceptions, exemptions, or exclusions (empty array [] if none)
+    - "keywords": string[] — 3 to 6 specific lowercase keywords
+    - "sourcePageNumber": number — exact original page number where this provision appears
+    - "pageNumbers": number[] — all original page numbers if the provision spans multiple pages
+    - "ambiguityFlag": string — if wording in the source is ambiguous, incomplete, or contradictory, explain briefly; otherwise ""
+    - "confidence": number — 0.0 to 1.0
 
-Rules:
-1. Extract 3 to 10 distinct, major policy categories from this text. Group related subsections together under their primary policy heading (e.g. Leave & Attendance, Conduct & Ethics, POSH, Remuneration, Safeguarding) rather than over-fragmenting.
-2. Return ONLY a valid JSON array — no prose, no markdown fences, no extra text.
-3. If this text does not appear to contain distinct policy provisions, return an empty array: []
+Strict rules:
+1. Dynamically discover the actual modules, subtopics, and provisions from the document. Never invent rules or hardcode missing topics.
+2. Do not merge unrelated rules together, and do not omit small but important clauses, numerical thresholds, or deadlines.
+3. Preserve exact original page numbers from the "--- [ORIGINAL PAGE N] ---" markers.
+4. Return ONLY a valid JSON array — no prose, no markdown fences, no extra text.
+5. If this chunk contains only cover/TOC/filler with zero policy provisions, return [].
 
 DOCUMENT TEXT:
 ${chunk}`;
 
-        try {
-          console.log(`[Policy AI] Analyzing section ${i + 1}/${chunks.length} (${chunk.length} chars)...`);
-          const chunkStart = Date.now();
-          let rawJson = '';
-
           try {
-            // Primary: ultra-fast gemini-3.5-flash-lite
-            const geminiResponse = await ai.models.generateContent({
-              model: 'gemini-3.5-flash-lite',
-              contents: analysisPrompt,
-              config: {
-                temperature: 0.1,
-                responseMimeType: 'application/json'
-              }
-            });
-            rawJson = (geminiResponse.text || '').trim();
-          } catch (liteErr: any) {
-            if (isGeminiQuotaError(liteErr)) throw liteErr;
-            console.warn(`[Policy AI] Fast model unavailable on section ${i + 1}, retrying with gemini-3.8-flash (low thinking):`, liteErr?.message || liteErr);
-            const fallbackResponse = await ai.models.generateContent({
-              model: 'gemini-3.8-flash',
-              contents: analysisPrompt,
-              config: {
-                temperature: 0.1,
-                responseMimeType: 'application/json',
-                thinkingConfig: {
-                  thinkingLevel: 'low' as any
+            console.log(`[Policy AI] Modular analysis section ${i + 1}/${chunks.length} (${chunk.length} chars)...`);
+            const chunkStart = Date.now();
+            let rawJson = '';
+
+            try {
+              const geminiResponse = await ai.models.generateContent({
+                model: 'gemini-3.5-flash-lite',
+                contents: analysisPrompt,
+                config: {
+                  temperature: 0.1,
+                  responseMimeType: 'application/json'
                 }
-              }
-            });
-            rawJson = (fallbackResponse.text || '').trim();
-          }
-
-          const parsed = extractJsonFromModelResponse(rawJson);
-
-          let categoryList: any[] = [];
-          if (Array.isArray(parsed)) {
-            categoryList = parsed;
-          } else if (parsed && typeof parsed === 'object') {
-            const arrayVal = Object.values(parsed).find(v => Array.isArray(v));
-            if (Array.isArray(arrayVal)) {
-              categoryList = arrayVal;
+              });
+              rawJson = (geminiResponse.text || '').trim();
+            } catch (liteErr: any) {
+              if (isGeminiQuotaError(liteErr)) throw liteErr;
+              console.warn(`[Policy AI] Fast model unavailable on section ${i + 1}, retrying with gemini-3.8-flash (low thinking):`, liteErr?.message || liteErr);
+              const fallbackResponse = await ai.models.generateContent({
+                model: 'gemini-3.8-flash',
+                contents: analysisPrompt,
+                config: {
+                  temperature: 0.1,
+                  responseMimeType: 'application/json',
+                  thinkingConfig: {
+                    thinkingLevel: 'low' as any
+                  }
+                }
+              });
+              rawJson = (fallbackResponse.text || '').trim();
             }
-          }
 
-          const elapsedSec = ((Date.now() - chunkStart) / 1000).toFixed(1);
-          console.log(`[Policy AI] Section ${i + 1}/${chunks.length} extracted ${categoryList.length} categories in ${elapsedSec}s.`);
-          return { categoryList, error: null };
-        } catch (err: any) {
-          console.error(`[Policy AI] Error on chunk ${i + 1}/${chunks.length}:`, err);
-          return { categoryList: [], error: err };
-        }
-      })
+            const parsed = extractJsonFromModelResponse(rawJson);
+
+            let moduleList: any[] = [];
+            if (Array.isArray(parsed)) {
+              moduleList = parsed;
+            } else if (parsed && typeof parsed === 'object') {
+              const arrayVal = Object.values(parsed).find(v => Array.isArray(v));
+              if (Array.isArray(arrayVal)) {
+                moduleList = arrayVal;
+              }
+            }
+
+            const elapsedSec = ((Date.now() - chunkStart) / 1000).toFixed(1);
+            console.log(`[Policy AI] Section ${i + 1}/${chunks.length} extracted ${moduleList.length} parent modules in ${elapsedSec}s.`);
+            return { moduleList, error: null };
+          } catch (err: any) {
+            console.error(`[Policy AI] Error on chunk ${i + 1}/${chunks.length}:`, err);
+            return { moduleList: [], error: err };
+          }
+        })
       );
 
       for (let offset = 0; offset < batchResults.length; offset++) {
@@ -907,15 +1179,14 @@ ${chunk}`;
           }
           failedChunks++;
           chunkErrors.push(result.error?.message || `Chunk ${batchStart + offset + 1} failed`);
-        } else if (result.categoryList.length > 0) {
-          allRawCategories.push(...result.categoryList);
+        } else if (result.moduleList.length > 0) {
+          allRawModules.push(...result.moduleList);
         }
       }
 
       if (quotaExceeded) break;
     }
 
-    // If quota limit was exceeded, stop immediately and return explicit 429 error
     if (quotaExceeded) {
       return res.status(429).json({
         success: false,
@@ -924,7 +1195,7 @@ ${chunk}`;
       });
     }
 
-    if (allRawCategories.length === 0) {
+    if (allRawModules.length === 0) {
       if (failedChunks > 0) {
         return res.status(500).json({
           success: false,
@@ -933,46 +1204,58 @@ ${chunk}`;
       }
       return res.status(422).json({
         success: false,
-        message: 'The AI could not identify any policy categories in this document. Please check the extracted text and try again.'
+        message: 'The AI could not identify any policy modules or provisions in this document. Please check the extracted text and try again.'
       });
     }
 
-    // Deduplicate and merge categories across all analyzed chunks
-    const deduplicated = deduplicateCategories(allRawCategories);
-    const now = new Date().toISOString().slice(0, 10);
+    // Deduplicate modules, subtopics, and identical provisions across chunks
+    const deduplicatedModules = deduplicateModularExtractions(allRawModules);
+    const { modules: draftModules, stats } = classifyExtractedModules(
+      deduplicatedModules,
+      policyType,
+      docFileName,
+      documentId,
+      activePolicies
+    );
 
-    const drafts = deduplicated
-      .filter(c => c && typeof c.title === 'string' && typeof c.content === 'string' && c.title.trim() && c.content.trim())
-      .map((c, i) => ({
-        id: `upload-${policyType}-${Date.now()}-${i}`,
-        title: String(c.title).trim(),
-        policyType,
-        pageNumber: typeof c.pageNumber === 'number' && c.pageNumber > 0 ? c.pageNumber : i + 1,
-        summary: typeof c.summary === 'string' ? c.summary.trim() : '',
-        content: String(c.content).trim(),
-        keywords: Array.isArray(c.keywords)
-          ? c.keywords.map((k: any) => String(k).trim()).filter(Boolean)
-          : [],
-        lastUpdated: now,
-        confidence: typeof c.confidence === 'number' ? Math.min(1, Math.max(0, c.confidence)) : 0.85,
-        approved: false,
-        edited: false
-      }));
-
-    if (drafts.length === 0) {
+    if (draftModules.length === 0) {
       return res.status(422).json({
         success: false,
-        message: 'The AI could not identify any policy categories in this document. Please check the extracted text and try again.'
+        message: 'The AI could not identify any valid policy provisions in this document. Please check the extracted text and try again.'
       });
     }
+
+    // Backward-compatible flat drafts projection for any legacy callers
+    const now = new Date().toISOString().slice(0, 10);
+    const drafts = draftModules.map(mod => ({
+      id: mod.id,
+      title: mod.title,
+      policyType,
+      pageNumber: mod.pageNumber,
+      summary: mod.summary,
+      content: mod.subtopics
+        .map(s => `${s.code ? `${s.code} ` : ''}${s.title}\n${s.provisions.map(p => `${p.title}: ${p.content}`).join('\n')}`)
+        .join('\n\n'),
+      keywords: mod.keywords,
+      lastUpdated: now,
+      confidence: mod.confidence ?? 0.88,
+      approved: false,
+      edited: false
+    }));
 
     const wasTruncated = failedChunks > 0;
     const warning = failedChunks > 0
-      ? `Document analysis was partially incomplete: ${failedChunks} of ${chunks.length} sections encountered an error during analysis. The categories below represent the sections successfully analyzed.`
+      ? `Document analysis was partially incomplete: ${failedChunks} of ${chunks.length} sections encountered an error during analysis. The modules below represent the sections successfully analyzed.`
       : undefined;
 
     return res.json({
       success: true,
+      documentId,
+      fileName: docFileName,
+      pages: normalizedPages,
+      documentDuplicate,
+      draftModules,
+      stats,
       drafts,
       wasTruncated,
       warning,
@@ -981,6 +1264,270 @@ ${chunk}`;
     });
   } finally {
     isDocumentAnalysisInProgress = false;
+  }
+});
+
+// ─── Commit approved modular extractions & record source document ──────────
+app.post('/api/admin/commit-modular-policies', async (req, res) => {
+  if (!requireAdminSession(req, res)) return;
+
+  const {
+    documentId,
+    fileName,
+    policyType,
+    text,
+    pages,
+    draftModules
+  }: {
+    documentId?: string;
+    fileName: string;
+    policyType: PolicyRole;
+    text: string;
+    pages?: DocumentPage[];
+    draftModules: DraftPolicyModule[];
+  } = req.body ?? {};
+
+  if (!fileName || typeof text !== 'string' || !Array.isArray(draftModules) || (policyType !== 'consultant' && policyType !== 'employee')) {
+    return res.status(400).json({ success: false, message: 'Invalid modular commit payload.' });
+  }
+
+  try {
+    let addedCount = 0;
+    let updatedCount = 0;
+
+    await queuePolicyWrite(async () => {
+      const nowIso = new Date().toISOString();
+      const docPages = Array.isArray(pages) && pages.length > 0 ? pages : buildPagesFromPlainText(text);
+      const docId = documentId && documentId.trim() ? documentId.trim() : `doc-${policyType}-${Date.now()}`;
+
+      const docRecord: PolicyDocumentRecord = {
+        id: docId,
+        fileName: fileName.trim(),
+        policyType,
+        contentHash: computeFingerprint(text.trim()),
+        normalizedHash: computeFingerprint(normalizePolicyText(text)),
+        wordCount: text.split(/\s+/).filter(Boolean).length,
+        charCount: text.length,
+        pageCount: docPages.length,
+        pages: docPages,
+        uploadedAt: nowIso,
+        lastAnalyzedAt: nowIso,
+        moduleIds: []
+      };
+
+      const committed = commitApprovedDraftModules(activePolicies, draftModules, docRecord);
+      addedCount = committed.addedCount;
+      updatedCount = committed.updatedCount;
+      docRecord.moduleIds = committed.linkedModuleIds;
+
+      const normalized = normalizePolicies(committed.updatedPolicies);
+
+      // Update or append document record if anything was added/updated
+      const existingDocIdx = policyDocuments.findIndex(d => d.id === docRecord.id);
+      const nextDocs = [...policyDocuments];
+      if (addedCount > 0 || updatedCount > 0) {
+        if (existingDocIdx >= 0) {
+          nextDocs[existingDocIdx] = {
+            ...nextDocs[existingDocIdx],
+            ...docRecord,
+            moduleIds: Array.from(new Set([...nextDocs[existingDocIdx].moduleIds, ...docRecord.moduleIds]))
+          };
+        } else {
+          nextDocs.push(docRecord);
+        }
+      }
+
+      await Promise.all([persistPolicies(normalized), persistPolicyDocuments(nextDocs)]);
+      activePolicies = normalized;
+      policyDocuments = nextDocs;
+    });
+
+    return res.json({
+      success: true,
+      policies: activePolicies,
+      addedCount,
+      updatedCount
+    });
+  } catch (error) {
+    console.error('Could not commit modular policies:', error);
+    return res.status(500).json({ success: false, message: 'Failed to save modular policies.' });
+  }
+});
+
+// ─── Update a single provision with version history tracking ───────────────
+app.post('/api/admin/provisions/update', async (req, res) => {
+  if (!requireAdminSession(req, res)) return;
+
+  const {
+    moduleId,
+    subtopicId,
+    provisionId,
+    updates
+  }: {
+    moduleId: string;
+    subtopicId: string;
+    provisionId: string;
+    updates: Partial<PolicyProvision> & { changeNote?: string };
+  } = req.body ?? {};
+
+  if (!moduleId || !subtopicId || !provisionId || !updates) {
+    return res.status(400).json({ success: false, message: 'Missing provision identifier or update fields.' });
+  }
+
+  try {
+    await queuePolicyWrite(async () => {
+      const nextPolicies = activePolicies.map(hydrateCategoryStructure);
+      const modIdx = nextPolicies.findIndex(m => m.id === moduleId);
+      if (modIdx < 0) throw new Error('Parent policy module not found.');
+
+      const mod = nextPolicies[modIdx];
+      const subtopics = (mod.subtopics || []).map(s => ({ ...s, provisions: [...s.provisions] }));
+      const subIdx = subtopics.findIndex(s => s.id === subtopicId);
+      if (subIdx < 0) throw new Error('Subtopic not found.');
+
+      const provIdx = subtopics[subIdx].provisions.findIndex(p => p.id === provisionId);
+      if (provIdx < 0) throw new Error('Policy provision not found.');
+
+      const existing = subtopics[subIdx].provisions[provIdx];
+      const snapshot = createProvisionVersionSnapshot(existing, updates.changeNote || 'Edited in Admin Dashboard');
+      const nextTitle = typeof updates.title === 'string' && updates.title.trim() ? updates.title.trim() : existing.title;
+      const nextContent = typeof updates.content === 'string' && updates.content.trim() ? updates.content.trim() : existing.content;
+      const nextPage = typeof updates.sourcePageNumber === 'number' && updates.sourcePageNumber > 0
+        ? Math.floor(updates.sourcePageNumber)
+        : existing.sourcePageNumber;
+
+      subtopics[subIdx].provisions[provIdx] = {
+        ...existing,
+        title: nextTitle,
+        content: nextContent,
+        conditions: Array.isArray(updates.conditions) ? updates.conditions : existing.conditions,
+        eligibilityRequirements: Array.isArray(updates.eligibilityRequirements)
+          ? updates.eligibilityRequirements
+          : existing.eligibilityRequirements,
+        exceptions: Array.isArray(updates.exceptions) ? updates.exceptions : existing.exceptions,
+        keywords: Array.isArray(updates.keywords) ? updates.keywords : existing.keywords,
+        sourcePageNumber: nextPage,
+        pageNumbers: [nextPage],
+        sourceReference: `${existing.documentName} — Page ${nextPage}`,
+        lastUpdated: new Date().toISOString().slice(0, 10),
+        version: (existing.version || 1) + 1,
+        contentHash: computeFingerprint(nextContent),
+        normalizedHash: computeFingerprint(normalizePolicyText(`${nextTitle} ${nextContent}`)),
+        versionHistory: [...(existing.versionHistory || []), snapshot]
+      };
+
+      nextPolicies[modIdx] = rebuildCategoryDerivedFields({
+        ...mod,
+        subtopics,
+        version: (mod.version || 1) + 1
+      });
+
+      const normalized = normalizePolicies(nextPolicies);
+      await persistPolicies(normalized);
+      activePolicies = normalized;
+    });
+
+    return res.json({ success: true, policies: activePolicies });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Could not update provision.';
+    return res.status(message.includes('not found') ? 404 : 500).json({ success: false, message });
+  }
+});
+
+// ─── Delete a single provision safely to Recycle Bin ───────────────────────
+app.post('/api/admin/provisions/delete', async (req, res) => {
+  if (!requireAdminSession(req, res)) return;
+
+  const { moduleId, subtopicId, provisionId } = req.body ?? {};
+  if (!moduleId || !subtopicId || !provisionId) {
+    return res.status(400).json({ success: false, message: 'Missing provision identifier.' });
+  }
+
+  try {
+    await queuePolicyWrite(async () => {
+      const nextPolicies = activePolicies.map(hydrateCategoryStructure);
+      const modIdx = nextPolicies.findIndex(m => m.id === moduleId);
+      if (modIdx < 0) throw new Error('Parent policy module not found.');
+
+      const mod = nextPolicies[modIdx];
+      const allModuleProvs = flattenProvisions([mod]);
+      const subIdx = (mod.subtopics || []).findIndex(s => s.id === subtopicId);
+      if (subIdx < 0) throw new Error('Subtopic not found.');
+      const targetSub = mod.subtopics![subIdx];
+      const provIdx = targetSub.provisions.findIndex(p => p.id === provisionId);
+      if (provIdx < 0) throw new Error('Policy provision not found.');
+
+      const targetProv = targetSub.provisions[provIdx];
+      const bookIndex = nextPolicies
+        .filter(p => p.policyType === mod.policyType)
+        .sort((a, b) => a.pageNumber - b.pageNumber)
+        .findIndex(p => p.id === mod.id);
+
+      // If this is the only provision in the module, move the entire module to Recycle Bin
+      if (allModuleProvs.length <= 1) {
+        const nextDeleted: DeletedPolicy[] = [
+          ...deletedPolicies,
+          {
+            id: mod.id,
+            policy: mod,
+            originalPolicyType: mod.policyType,
+            originalPageNumber: mod.sourcePageNumber ?? mod.pageNumber,
+            originalIndex: Math.max(0, bookIndex),
+            deletedAt: new Date().toISOString()
+          }
+        ];
+        const remaining = normalizePolicies(nextPolicies.filter(m => m.id !== mod.id));
+        await Promise.all([persistPolicies(remaining), persistDeletedPolicies(nextDeleted)]);
+        activePolicies = remaining;
+        deletedPolicies = nextDeleted;
+        return;
+      }
+
+      // Otherwise remove just the provision and record it in Recycle Bin
+      const nextSubtopics = (mod.subtopics || [])
+        .map(s => (s.id === subtopicId ? { ...s, provisions: s.provisions.filter(p => p.id !== provisionId) } : s))
+        .filter(s => s.provisions.length > 0);
+
+      nextPolicies[modIdx] = rebuildCategoryDerivedFields({ ...mod, subtopics: nextSubtopics });
+      const normalized = normalizePolicies(nextPolicies);
+
+      const singleWrapper: PolicyCategory = {
+        ...mod,
+        id: mod.id,
+        title: `${mod.title} — ${targetProv.title}`,
+        summary: targetProv.content.slice(0, 140),
+        content: targetProv.content,
+        sourcePageNumber: targetProv.sourcePageNumber,
+        keywords: targetProv.keywords,
+        subtopics: [{
+          ...targetSub,
+          provisions: [targetProv]
+        }]
+      };
+
+      const nextDeleted: DeletedPolicy[] = [
+        ...deletedPolicies,
+        {
+          id: targetProv.id,
+          policy: singleWrapper,
+          originalPolicyType: mod.policyType,
+          originalPageNumber: targetProv.sourcePageNumber,
+          originalIndex: Math.max(0, bookIndex),
+          deletedAt: new Date().toISOString(),
+          deletedProvision: targetProv,
+          parentModuleTitle: mod.title
+        }
+      ];
+
+      await Promise.all([persistPolicies(normalized), persistDeletedPolicies(nextDeleted)]);
+      activePolicies = normalized;
+      deletedPolicies = nextDeleted;
+    });
+
+    return res.json({ success: true, policies: activePolicies, deletedPolicies });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Could not delete provision.';
+    return res.status(message.includes('not found') ? 404 : 500).json({ success: false, message });
   }
 });
 
@@ -1006,7 +1553,7 @@ app.post('/api/chat/ask', async (req, res) => {
     const trimmedQuery = query.trim();
 
     // 1. Guardrail: Check Out-Of-Domain
-    if (checkIsOutOfDomain(trimmedQuery)) {
+    if (checkIsOutOfDomain(trimmedQuery, currentPolicies)) {
       return res.json({
         answer: "⚠️ **Not Related to Company or Policy:** This question is outside the scope of Insighte's company policies, shadow teaching operations, and institutional guidelines. Please ask questions related to Insighte shadow teacher protocols, IEP execution, leave policy, POSH guidelines, or compensation.",
         isOutOfDomain: true,
@@ -1039,13 +1586,34 @@ app.post('/api/chat/ask', async (req, res) => {
       }
     }
 
-    // 4. Retrieve Context Chunks
+    // 4. Retrieve Provision-Level Context
     const retrievalRole = role === 'admin' ? 'employee' : role;
-    const { matchedCategories, citations } = retrievePolicyContext(trimmedQuery, currentPolicies, retrievalRole);
+    const { matchedProvisions, citations } = retrievePolicyContext(trimmedQuery, currentPolicies, retrievalRole);
 
-    const contextText = matchedCategories.map(cat => (
-      `=== [Policy P.${cat.pageNumber} | Original page ${cat.sourcePageNumber ?? cat.pageNumber}] CATEGORY: ${cat.title} (${cat.policyType.toUpperCase()} POLICY) ===\nSUMMARY: ${cat.summary}\nFULL TEXT:\n${cat.content}\n`
-    )).join('\n\n');
+    if (matchedProvisions.length === 0) {
+      return res.json({
+        answer: `The uploaded ${retrievalRole.toUpperCase()} policy knowledge base does not contain sufficient information to answer this question. Please contact your Insighte Case Coordinator or HR at ${INSIGHTE_COMPANY_PROFILE.supportEmail}.`,
+        citations: [],
+        isOutOfDomain: false,
+        requiresEmployeeId: false
+      });
+    }
+
+    const contextText = matchedProvisions.map((prov, idx) => {
+      const extras = [
+        prov.eligibilityRequirements.length ? `ELIGIBILITY: ${prov.eligibilityRequirements.join('; ')}` : '',
+        prov.conditions.length ? `CONDITIONS: ${prov.conditions.join('; ')}` : '',
+        prov.exceptions.length ? `EXCEPTIONS: ${prov.exceptions.join('; ')}` : ''
+      ].filter(Boolean).join('\n');
+
+      return [
+        `=== [PROVISION ${idx + 1}] DOCUMENT: ${prov.documentName} | POLICY BOOK: ${prov.policyType.toUpperCase()} | MODULE: ${prov.parentModuleTitle} | SUBTOPIC: ${prov.subtopicTitle} | ORIGINAL PAGE: ${prov.sourcePageNumber} ===`,
+        `PROVISION TITLE: ${prov.title}`,
+        `DETAILS:\n${prov.content}`,
+        extras,
+        `SOURCE REFERENCE: ${prov.sourceReference}`
+      ].filter(Boolean).join('\n');
+    }).join('\n\n');
 
     // 5. Generate Answer via Gemini API with fast timeout & instant local fallback
     let responseText = '';
@@ -1059,12 +1627,12 @@ USER ROLE: ${role.toUpperCase()}
 ${role === 'employee' ? `VERIFIED EMPLOYEE ID: ${employeeId}` : role === 'admin' ? 'ADMINISTRATOR with full access to consultant and employee policy handbooks' : 'CONSULTANT (CONTRACTUAL / SHADOW TEACHER)'}
 
 INSTRUCTIONS:
-1. Answer the user's question accurately, concisely, and warmly based ONLY on the provided Insighte Policy documentation and company context.
-2. ALWAYS cite the exact Page Number and Section/Category Name from the context (e.g. "[Page 2: Shadow Teacher Code of Conduct]").
-3. If the user asks about shadow teacher responsibilities, remind them of child-centric care, sensory regulation, and non-intrusive classroom support.
-4. If the question is not covered in the retrieved documents, clearly state: "This specific detail is not specified in the current policy document. Please contact your Insighte Case Coordinator or HR at support@insighte.in."
-5. Never invent or hallucinate legal commitments not present in the policy text.
-6. Format your answer cleanly with Markdown bolding, bullet points, and citation badges.`;
+1. Answer the user's question accurately, concisely, and warmly based ONLY on the retrieved Policy Provisions below.
+2. List the relevant policy provisions and their exact conditions, eligibility requirements, and exceptions whenever present.
+3. ALWAYS cite the exact Source Document, Section/Subtopic, and Original Page Number from the context (e.g. "[${matchedProvisions[0]?.policyType === 'consultant' ? 'Consultant Policy Book' : 'Employee Policy Book'} — Section, Page N]").
+4. Never fabricate page numbers, policy provisions, or legal commitments not present in the retrieved provisions.
+5. If the retrieved provisions do not contain enough information to answer a specific part of the question, explicitly state that the uploaded policy knowledge base does not contain sufficient information for that detail and advise contacting ${INSIGHTE_COMPANY_PROFILE.supportEmail}.
+6. Format your answer cleanly with Markdown bolding and bullet points.`;
 
         const prompt = `COMPANY CONTEXT:
 ${INSIGHTE_COMPANY_PROFILE.name} - ${INSIGHTE_COMPANY_PROFILE.tagline}

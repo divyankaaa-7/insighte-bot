@@ -12,3 +12,6 @@ data/policies.json
 data/uploads_tmp/
 data/policies.json
 data/uploads_tmp/
+
+data/policy-documents.json
+data-local-before-update/

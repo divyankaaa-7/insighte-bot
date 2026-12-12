@@ -24,10 +24,16 @@ import {
   MessageSquareText,
   RefreshCw,
   Upload,
-  Archive
+  Archive,
+  ChevronDown,
+  Layers,
+  History,
+  FileSearch,
+  X
 } from 'lucide-react';
-import { LogoConfig, PolicyCategory, PolicyRole } from '../../types';
+import { LogoConfig, PolicyCategory, PolicyDocumentRecord, PolicyProvision, PolicyRole } from '../../types';
 import { INITIAL_CONSULTANT_POLICIES, INITIAL_EMPLOYEE_POLICIES } from '../../data/defaultPolicies';
+import { hydrateCategoryStructure } from '../../utils/policyHierarchy';
 import { PolicyUploader } from './PolicyUploader';
 
 interface ChatFeedback {
@@ -108,6 +114,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [recycleLoading, setRecycleLoading] = useState(false);
   const [recycleError, setRecycleError] = useState('');
   const [selectedDeletedIds, setSelectedDeletedIds] = useState<string[]>([]);
+  const [expandedSidebarModules, setExpandedSidebarModules] = useState<Record<string, boolean>>({});
+  const [collapsedSubtopics, setCollapsedSubtopics] = useState<Record<string, boolean>>({});
+  const [detailViewMode, setDetailViewMode] = useState<'modular' | 'raw'>('modular');
+  const [focusedSubtopicId, setFocusedSubtopicId] = useState<string | null>(null);
+  const [focusedProvisionId, setFocusedProvisionId] = useState<string | null>(null);
+  const [editingProv, setEditingProv] = useState<{ moduleId: string; subtopicId: string; provId: string } | null>(null);
+  const [provForm, setProvForm] = useState({
+    title: '',
+    sourcePageNumber: 1,
+    content: '',
+    eligibility: '',
+    conditions: '',
+    exceptions: '',
+    keywords: ''
+  });
+  const [historyModalProv, setHistoryModalProv] = useState<PolicyProvision | null>(null);
+  const [sourceModal, setSourceModal] = useState<{
+    documentName: string;
+    pageNumber: number;
+    text: string;
+    loading: boolean;
+  } | null>(null);
 
   // Undo history stack: each entry is a snapshot of policies before the change
   const MAX_HISTORY = 20;
@@ -179,11 +207,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setTimeout(() => setUndoNotice(false), 2000);
   };
 
-  // Filter policies for current tab
+  // Filter policies for current tab and hydrate hierarchical subtopics/provisions
   const tabPolicies = useMemo(() => {
     return policies
       .filter(p => p.policyType === activeTab)
-      .sort((a, b) => a.pageNumber - b.pageNumber);
+      .sort((a, b) => a.pageNumber - b.pageNumber)
+      .map(hydrateCategoryStructure);
   }, [policies, activeTab]);
 
   const toggleSelectedPolicy = (id: string) => {
@@ -294,31 +323,143 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   }, [activeCategory]);
 
-  // Search matches across current policy book
+  // Search matches across current policy book (modules, subtopics, provisions)
   const searchMatches = useMemo(() => {
     if (!searchQuery.trim()) return [];
     const q = searchQuery.toLowerCase().trim();
-    const results: { category: PolicyCategory; snippet: string; count: number }[] = [];
+    const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const results: {
+      category: PolicyCategory;
+      snippet: string;
+      count: number;
+      subtopicId?: string;
+      provisionId?: string;
+      provisionTitle?: string;
+    }[] = [];
 
     for (const cat of tabPolicies) {
-      const full = `${cat.title} ${cat.summary} ${cat.content}`.toLowerCase();
-      const occurrences = (full.match(new RegExp(q, 'g')) || []).length;
-      if (occurrences > 0) {
-        // extract snippet
-        const idx = full.indexOf(q);
+      let matchedProvision: { subId: string; provId: string; title: string; text: string } | null = null;
+      for (const sub of cat.subtopics || []) {
+        for (const prov of sub.provisions || []) {
+          const provBlob = `${prov.title} ${prov.content} ${prov.conditions.join(' ')} ${prov.eligibilityRequirements.join(' ')} ${prov.exceptions.join(' ')} ${prov.keywords.join(' ')}`.toLowerCase();
+          if (provBlob.includes(q)) {
+            matchedProvision = { subId: sub.id, provId: prov.id, title: prov.title, text: provBlob };
+            break;
+          }
+        }
+        if (matchedProvision) break;
+      }
+
+      const full = `${cat.title} ${cat.summary} ${cat.content} ${cat.documentName || ''}`.toLowerCase();
+      const occurrences = (full.match(new RegExp(escaped, 'g')) || []).length;
+      if (occurrences > 0 || matchedProvision) {
+        const sourceText = matchedProvision ? matchedProvision.text : full;
+        const idx = sourceText.indexOf(q);
         const start = Math.max(0, idx - 40);
-        const end = Math.min(full.length, idx + q.length + 60);
-        const rawSnippet = full.slice(start, end);
+        const end = Math.min(sourceText.length, Math.max(0, idx) + q.length + 60);
+        const rawSnippet = sourceText.slice(start, end);
         results.push({
           category: cat,
           snippet: `...${rawSnippet}...`,
-          count: occurrences
+          count: Math.max(1, occurrences),
+          subtopicId: matchedProvision?.subId,
+          provisionId: matchedProvision?.provId,
+          provisionTitle: matchedProvision?.title
         });
       }
     }
 
     return results;
   }, [tabPolicies, searchQuery]);
+
+  const startEditProvision = (moduleId: string, subtopicId: string, prov: PolicyProvision) => {
+    setEditingProv({ moduleId, subtopicId, provId: prov.id });
+    setProvForm({
+      title: prov.title,
+      sourcePageNumber: prov.sourcePageNumber,
+      content: prov.content,
+      eligibility: prov.eligibilityRequirements.join('\n'),
+      conditions: prov.conditions.join('\n'),
+      exceptions: prov.exceptions.join('\n'),
+      keywords: prov.keywords.join(', ')
+    });
+  };
+
+  const handleSaveProvision = async () => {
+    if (!editingProv) return;
+    try {
+      const response = await fetch('/api/admin/provisions/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          moduleId: editingProv.moduleId,
+          subtopicId: editingProv.subtopicId,
+          provisionId: editingProv.provId,
+          updates: {
+            title: provForm.title.trim(),
+            sourcePageNumber: Number(provForm.sourcePageNumber) || 1,
+            content: provForm.content.trim(),
+            eligibilityRequirements: provForm.eligibility.split('\n').map(s => s.trim()).filter(Boolean),
+            conditions: provForm.conditions.split('\n').map(s => s.trim()).filter(Boolean),
+            exceptions: provForm.exceptions.split('\n').map(s => s.trim()).filter(Boolean),
+            keywords: provForm.keywords.split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
+          }
+        })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || 'Could not update provision.');
+      onUpdatePolicies(result.policies);
+      setEditingProv(null);
+      showSaveSuccess();
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Could not update provision.');
+    }
+  };
+
+  const handleDeleteProvision = async (moduleId: string, subtopicId: string, prov: PolicyProvision) => {
+    if (!window.confirm(`Move provision "${prov.title}" to the Recycle Bin?`)) return;
+    try {
+      const response = await fetch('/api/admin/provisions/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ moduleId, subtopicId, provisionId: prov.id })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || 'Could not delete provision.');
+      onUpdatePolicies(result.policies);
+      if (Array.isArray(result.deletedPolicies)) setDeletedPolicyEntries(result.deletedPolicies);
+      showSaveSuccess();
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Could not delete provision.');
+    }
+  };
+
+  const handleOpenOriginalSource = async (
+    documentId: string | undefined,
+    documentName: string,
+    pageNumber: number,
+    fallbackText: string
+  ) => {
+    if (!documentId) {
+      setSourceModal({ documentName, pageNumber, text: fallbackText, loading: false });
+      return;
+    }
+    setSourceModal({ documentName, pageNumber, text: '', loading: true });
+    try {
+      const response = await fetch(`/api/documents/${encodeURIComponent(documentId)}?role=admin`);
+      if (!response.ok) throw new Error('Source document unavailable.');
+      const result: { document?: PolicyDocumentRecord } = await response.json();
+      const pageMatch = result.document?.pages.find(p => p.pageNumber === pageNumber);
+      setSourceModal({
+        documentName: result.document?.fileName || documentName,
+        pageNumber,
+        text: pageMatch?.text || fallbackText,
+        loading: false
+      });
+    } catch {
+      setSourceModal({ documentName, pageNumber, text: fallbackText, loading: false });
+    }
+  };
 
   // Save edited category
   const handleSaveCategory = () => {
@@ -670,13 +811,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         key={idx}
                         onClick={() => {
                           setSelectedCategoryId(m.category.id);
+                          if (m.subtopicId) {
+                            setFocusedSubtopicId(m.subtopicId);
+                            setCollapsedSubtopics(prev => ({ ...prev, [m.subtopicId!]: false }));
+                          }
+                          setFocusedProvisionId(m.provisionId || null);
+                          setDetailViewMode('modular');
                           setSearchQuery('');
                         }}
                         className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-pink-50 dark:hover:bg-pink-950/40 border border-slate-200 dark:border-slate-700/80 cursor-pointer transition-all"
                       >
                         <div className="flex items-center justify-between text-xs font-bold text-slate-900 dark:text-white">
-                          <span>P.{m.category.pageNumber} · Original page {m.category.sourcePageNumber ?? m.category.pageNumber}: {m.category.title}</span>
-                          <span className="px-1.5 py-0.2 rounded-sm bg-pink-100 dark:bg-pink-950 text-pink-700 dark:text-pink-300 text-[10px]">
+                          <span className="truncate">
+                            P.{m.category.pageNumber} · Original page {m.category.sourcePageNumber ?? m.category.pageNumber}: {m.provisionTitle || m.category.title}
+                          </span>
+                          <span className="px-1.5 py-0.2 rounded-sm bg-pink-100 dark:bg-pink-950 text-pink-700 dark:text-pink-300 text-[10px] shrink-0 ml-1">
                             {m.count} hits
                           </span>
                         </div>
@@ -715,55 +864,122 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 )}
                 {tabPolicies.map((cat) => {
                   const isSelected = activeCategory?.id === cat.id;
+                  const subtopics = cat.subtopics || [];
+                  const isExpandedInSidebar = Boolean(expandedSidebarModules[cat.id] ?? isSelected);
+                  const provCount = subtopics.reduce((acc, s) => acc + s.provisions.length, 0);
                   return (
                     <div
                       key={cat.id}
-                      onClick={() => setSelectedCategoryId(cat.id)}
-                      className={`group p-3.5 rounded-2xl border transition-all cursor-pointer flex items-start justify-between ${
+                      className={`group rounded-2xl border transition-all ${
                         isSelected
                           ? 'bg-white dark:bg-slate-800 border-pink-500 dark:border-pink-500 shadow-md shadow-pink-500/10'
                           : 'bg-white/80 dark:bg-slate-900/80 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                       }`}
                     >
-                      <div className="flex items-start space-x-3">
-                        <input
-                          type="checkbox"
-                          aria-label={`Select ${cat.title}`}
-                          checked={selectedPolicyIds.includes(cat.id)}
-                          onClick={event => event.stopPropagation()}
-                          onChange={() => toggleSelectedPolicy(cat.id)}
-                          className="mt-2 accent-pink-600"
-                        />
-                        <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 ${
-                          isSelected
-                            ? 'bg-pink-600 text-white'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                        }`}>
-                          P.{cat.pageNumber}
-                        </div>
-                        <div>
-                          <h4 className={`text-xs font-bold ${
-                            isSelected ? 'text-pink-600 dark:text-pink-400' : 'text-slate-900 dark:text-white'
+                      <div
+                        onClick={() => {
+                          setSelectedCategoryId(cat.id);
+                          setFocusedSubtopicId(null);
+                          setFocusedProvisionId(null);
+                        }}
+                        className="p-3.5 cursor-pointer flex items-start justify-between"
+                      >
+                        <div className="flex items-start space-x-2.5 min-w-0">
+                          <input
+                            type="checkbox"
+                            aria-label={`Select ${cat.title}`}
+                            checked={selectedPolicyIds.includes(cat.id)}
+                            onClick={event => event.stopPropagation()}
+                            onChange={() => toggleSelectedPolicy(cat.id)}
+                            className="mt-2 accent-pink-600 shrink-0"
+                          />
+                          <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 ${
+                            isSelected
+                              ? 'bg-pink-600 text-white'
+                              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                           }`}>
-                            {cat.title}
-                          </h4>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
-                            {cat.summary}
-                          </p>
+                            P.{cat.pageNumber}
+                          </div>
+                          <div className="min-w-0">
+                            <h4 className={`text-xs font-bold ${
+                              isSelected ? 'text-pink-600 dark:text-pink-400' : 'text-slate-900 dark:text-white'
+                            }`}>
+                              {cat.title}
+                            </h4>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
+                              {cat.summary}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[10px] text-slate-400">
+                              <span>{subtopics.length} subtopics · {provCount} rules</span>
+                              {cat.documentName && (
+                                <span className="truncate max-w-[140px] px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-900 text-slate-500 dark:text-slate-400">
+                                  {cat.documentName}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-0.5 shrink-0 ml-1">
+                          {subtopics.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setExpandedSidebarModules(prev => ({ ...prev, [cat.id]: !isExpandedInSidebar }));
+                              }}
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                              title={isExpandedInSidebar ? 'Collapse subtopics' : 'Expand subtopics'}
+                            >
+                              {isExpandedInSidebar ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                            </button>
+                          )}
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteCategory(cat.id);
+                            }}
+                            className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-all"
+                            title="Remove category"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
                         </div>
                       </div>
 
-                      {/* Remove Category button */}
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDeleteCategory(cat.id);
-                        }}
-                        className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-all ml-2"
-                        title="Remove category"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      {/* Nested Subtopics Hierarchy in Sidebar */}
+                      {isExpandedInSidebar && subtopics.length > 0 && (
+                        <div className="px-3.5 pb-3 pt-1 border-t border-slate-100 dark:border-slate-800/80 space-y-1">
+                          {subtopics.map((sub, sIdx) => (
+                            <button
+                              key={sub.id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedCategoryId(cat.id);
+                                setFocusedSubtopicId(sub.id);
+                                setFocusedProvisionId(null);
+                                setCollapsedSubtopics(prev => ({ ...prev, [sub.id]: false }));
+                                setDetailViewMode('modular');
+                              }}
+                              className={`w-full text-left flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[11px] transition-colors ${
+                                isSelected && focusedSubtopicId === sub.id
+                                  ? 'bg-pink-50 dark:bg-pink-950/40 text-pink-700 dark:text-pink-300 font-semibold'
+                                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                              }`}
+                            >
+                              <span className="truncate">
+                                <span className="font-mono text-[10px] text-pink-500 mr-1.5">
+                                  {sub.code || `${cat.pageNumber}.${sIdx + 1}`}
+                                </span>
+                                {sub.title}
+                              </span>
+                              <span className="text-[10px] text-slate-400 shrink-0">
+                                {sub.provisions.length}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -787,12 +1003,38 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           {isEditing ? editTitle : activeCategory.title}
                         </h3>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                          Last Updated: {activeCategory.lastUpdated}
+                          {activeCategory.documentName ? `${activeCategory.documentName} · ` : ''}Last Updated: {activeCategory.lastUpdated}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center space-x-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {!isEditing && (
+                        <div className="flex items-center bg-slate-200/70 dark:bg-slate-900 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700 text-[11px]">
+                          <button
+                            type="button"
+                            onClick={() => setDetailViewMode('modular')}
+                            className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
+                              detailViewMode === 'modular'
+                                ? 'bg-white dark:bg-slate-700 text-pink-600 dark:text-pink-300 shadow-2xs'
+                                : 'text-slate-600 dark:text-slate-400'
+                            }`}
+                          >
+                            Modular Rules
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDetailViewMode('raw')}
+                            className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
+                              detailViewMode === 'raw'
+                                ? 'bg-white dark:bg-slate-700 text-pink-600 dark:text-pink-300 shadow-2xs'
+                                : 'text-slate-600 dark:text-slate-400'
+                            }`}
+                          >
+                            Full Document Text
+                          </button>
+                        </div>
+                      )}
                       {isEditing ? (
                         <>
                           <button
@@ -892,17 +1134,251 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         {/* Summary Box */}
                         <div className="p-3.5 rounded-2xl bg-pink-50/60 dark:bg-pink-950/20 border border-pink-100 dark:border-pink-900/30">
                           <span className="text-[10px] font-bold text-pink-700 dark:text-pink-300 uppercase tracking-wider block mb-1">
-                            Section Summary
+                            Module Summary
                           </span>
                           <p className="text-xs text-pink-900 dark:text-pink-200 leading-relaxed italic">
                             {activeCategory.summary}
                           </p>
                         </div>
 
-                        {/* Exact Page Document Text */}
-                        <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800 text-xs font-mono leading-relaxed text-slate-800 dark:text-slate-200 whitespace-pre-line select-text">
-                          {activeCategory.content}
-                        </div>
+                        {detailViewMode === 'modular' && (activeCategory.subtopics?.length || 0) > 0 ? (
+                          <div className="space-y-3">
+                            {activeCategory.subtopics!.map((sub, sIdx) => {
+                              const isCollapsed = Boolean(collapsedSubtopics[sub.id]);
+                              const isSubFocused = focusedSubtopicId === sub.id;
+                              return (
+                                <div
+                                  key={sub.id}
+                                  className={`rounded-2xl border overflow-hidden ${
+                                    isSubFocused
+                                      ? 'border-pink-400 dark:border-pink-600'
+                                      : 'border-slate-200 dark:border-slate-800'
+                                  }`}
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => setCollapsedSubtopics(prev => ({ ...prev, [sub.id]: !isCollapsed }))}
+                                    className="w-full flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800/60 text-left"
+                                  >
+                                    <div className="flex items-center gap-2 min-w-0">
+                                      <Layers className="w-3.5 h-3.5 text-pink-500 shrink-0" />
+                                      <span className="text-xs font-mono font-bold text-pink-600 dark:text-pink-400">
+                                        {sub.code || `${activeCategory.pageNumber}.${sIdx + 1}`}
+                                      </span>
+                                      <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                                        {sub.title}
+                                      </span>
+                                      <span className="text-[11px] text-slate-400 shrink-0">
+                                        ({sub.provisions.length} {sub.provisions.length === 1 ? 'provision' : 'provisions'})
+                                      </span>
+                                    </div>
+                                    {isCollapsed ? <ChevronRight className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                                  </button>
+
+                                  {!isCollapsed && (
+                                    <div className="p-3.5 space-y-3 bg-white dark:bg-slate-900">
+                                      {sub.provisions.map(prov => {
+                                        const isEditingThis =
+                                          editingProv?.moduleId === activeCategory.id &&
+                                          editingProv.subtopicId === sub.id &&
+                                          editingProv.provId === prov.id;
+                                        const isProvFocused = focusedProvisionId === prov.id;
+                                        return (
+                                          <div
+                                            key={prov.id}
+                                            className={`rounded-xl border p-3.5 space-y-2.5 transition-colors ${
+                                              isProvFocused
+                                                ? 'border-pink-400 bg-pink-50/30 dark:bg-pink-950/20'
+                                                : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/30'
+                                            }`}
+                                          >
+                                            <div className="flex flex-wrap items-start justify-between gap-2">
+                                              <div>
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                  <h5 className="text-xs font-bold text-slate-900 dark:text-white">
+                                                    {prov.title}
+                                                  </h5>
+                                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                                                    v{prov.version || 1}
+                                                  </span>
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => void handleOpenOriginalSource(prov.documentId, prov.documentName, prov.sourcePageNumber, prov.content)}
+                                                    className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pink-100 dark:bg-pink-950/60 text-pink-700 dark:text-pink-300 hover:underline"
+                                                  >
+                                                    Original Page {prov.sourcePageNumber}
+                                                  </button>
+                                                </div>
+                                                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                                  Source: {prov.documentName} · Updated {prov.lastUpdated}
+                                                </p>
+                                              </div>
+
+                                              <div className="flex items-center gap-1">
+                                                <button
+                                                  type="button"
+                                                  onClick={() => void handleOpenOriginalSource(prov.documentId, prov.documentName, prov.sourcePageNumber, prov.content)}
+                                                  className="p-1.5 rounded-lg text-slate-400 hover:text-pink-600 hover:bg-pink-50 dark:hover:bg-pink-950/40"
+                                                  title="View original document page"
+                                                >
+                                                  <FileSearch className="w-3.5 h-3.5" />
+                                                </button>
+                                                {(prov.versionHistory?.length || 0) > 0 && (
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => setHistoryModalProv(prov)}
+                                                    className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40"
+                                                    title="View version history"
+                                                  >
+                                                    <History className="w-3.5 h-3.5" />
+                                                  </button>
+                                                )}
+                                                {isEditingThis ? (
+                                                  <>
+                                                    <button
+                                                      type="button"
+                                                      onClick={() => void handleSaveProvision()}
+                                                      className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold"
+                                                    >
+                                                      Save
+                                                    </button>
+                                                    <button
+                                                      type="button"
+                                                      onClick={() => setEditingProv(null)}
+                                                      className="px-2 py-1 rounded-lg text-[11px] text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800"
+                                                    >
+                                                      Cancel
+                                                    </button>
+                                                  </>
+                                                ) : (
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => startEditProvision(activeCategory.id, sub.id, prov)}
+                                                    className="p-1.5 rounded-lg text-slate-400 hover:text-violet-600 hover:bg-violet-50 dark:hover:bg-violet-950/40"
+                                                    title="Edit provision"
+                                                  >
+                                                    <Edit3 className="w-3.5 h-3.5" />
+                                                  </button>
+                                                )}
+                                                <button
+                                                  type="button"
+                                                  onClick={() => void handleDeleteProvision(activeCategory.id, sub.id, prov)}
+                                                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                                                  title="Move provision to Recycle Bin"
+                                                >
+                                                  <Trash2 className="w-3.5 h-3.5" />
+                                                </button>
+                                              </div>
+                                            </div>
+
+                                            {isEditingThis ? (
+                                              <div className="space-y-2.5 text-xs pt-1">
+                                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                                  <input
+                                                    value={provForm.title}
+                                                    onChange={e => setProvForm(f => ({ ...f, title: e.target.value }))}
+                                                    placeholder="Provision title"
+                                                    className="sm:col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                                                  />
+                                                  <input
+                                                    type="number"
+                                                    min={1}
+                                                    value={provForm.sourcePageNumber}
+                                                    onChange={e => setProvForm(f => ({ ...f, sourcePageNumber: Number(e.target.value) }))}
+                                                    className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                                                  />
+                                                </div>
+                                                <textarea
+                                                  rows={4}
+                                                  value={provForm.content}
+                                                  onChange={e => setProvForm(f => ({ ...f, content: e.target.value }))}
+                                                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono"
+                                                />
+                                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                                  <textarea
+                                                    rows={2}
+                                                    placeholder="Eligibility (1 per line)"
+                                                    value={provForm.eligibility}
+                                                    onChange={e => setProvForm(f => ({ ...f, eligibility: e.target.value }))}
+                                                    className="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                                                  />
+                                                  <textarea
+                                                    rows={2}
+                                                    placeholder="Conditions (1 per line)"
+                                                    value={provForm.conditions}
+                                                    onChange={e => setProvForm(f => ({ ...f, conditions: e.target.value }))}
+                                                    className="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                                                  />
+                                                  <textarea
+                                                    rows={2}
+                                                    placeholder="Exceptions (1 per line)"
+                                                    value={provForm.exceptions}
+                                                    onChange={e => setProvForm(f => ({ ...f, exceptions: e.target.value }))}
+                                                    className="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                                                  />
+                                                </div>
+                                                <input
+                                                  value={provForm.keywords}
+                                                  onChange={e => setProvForm(f => ({ ...f, keywords: e.target.value }))}
+                                                  placeholder="Keywords (comma-separated)"
+                                                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                                                />
+                                              </div>
+                                            ) : (
+                                              <>
+                                                <div className="text-xs text-slate-800 dark:text-slate-200 whitespace-pre-line leading-relaxed">
+                                                  {prov.content}
+                                                </div>
+                                                {prov.ambiguityFlag && (
+                                                  <div className="p-2 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-300">
+                                                    Flagged ambiguity: {prov.ambiguityFlag}
+                                                  </div>
+                                                )}
+                                                {(prov.eligibilityRequirements.length > 0 || prov.conditions.length > 0 || prov.exceptions.length > 0) && (
+                                                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+                                                    {prov.eligibilityRequirements.length > 0 && (
+                                                      <div className="p-2 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/40">
+                                                        <span className="font-bold text-indigo-700 dark:text-indigo-300 block mb-0.5">Eligibility</span>
+                                                        <ul className="list-disc list-inside text-slate-600 dark:text-slate-300">
+                                                          {prov.eligibilityRequirements.map((item, i) => <li key={i}>{item}</li>)}
+                                                        </ul>
+                                                      </div>
+                                                    )}
+                                                    {prov.conditions.length > 0 && (
+                                                      <div className="p-2 rounded-lg bg-pink-50/70 dark:bg-pink-950/20 border border-pink-100 dark:border-pink-900/40">
+                                                        <span className="font-bold text-pink-700 dark:text-pink-300 block mb-0.5">Conditions</span>
+                                                        <ul className="list-disc list-inside text-slate-600 dark:text-slate-300">
+                                                          {prov.conditions.map((item, i) => <li key={i}>{item}</li>)}
+                                                        </ul>
+                                                      </div>
+                                                    )}
+                                                    {prov.exceptions.length > 0 && (
+                                                      <div className="p-2 rounded-lg bg-amber-50/70 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/40">
+                                                        <span className="font-bold text-amber-700 dark:text-amber-300 block mb-0.5">Exceptions</span>
+                                                        <ul className="list-disc list-inside text-slate-600 dark:text-slate-300">
+                                                          {prov.exceptions.map((item, i) => <li key={i}>{item}</li>)}
+                                                        </ul>
+                                                      </div>
+                                                    )}
+                                                  </div>
+                                                )}
+                                              </>
+                                            )}
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          /* Exact Page Document Text */
+                          <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800 text-xs font-mono leading-relaxed text-slate-800 dark:text-slate-200 whitespace-pre-line select-text">
+                            {activeCategory.content}
+                          </div>
+                        )}
 
                         {/* Keywords Pill List */}
                         <div className="flex flex-wrap items-center gap-1.5 pt-2">
@@ -1522,6 +1998,62 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Provision Version History Modal */}
+      {historyModalProv && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="w-full max-w-2xl max-h-[82vh] flex flex-col bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  Version History — {historyModalProv.title}
+                </h3>
+                <p className="text-xs text-slate-500">Current: v{historyModalProv.version} (Page {historyModalProv.sourcePageNumber})</p>
+              </div>
+              <button onClick={() => setHistoryModalProv(null)} className="p-1 text-slate-400 hover:text-slate-600">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-5 overflow-y-auto space-y-3 text-xs">
+              <div className="p-3.5 rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20">
+                <div className="font-bold text-emerald-700 dark:text-emerald-300 mb-1">
+                  Current Version v{historyModalProv.version} · Updated {historyModalProv.lastUpdated} · Page {historyModalProv.sourcePageNumber}
+                </div>
+                <p className="whitespace-pre-wrap text-slate-800 dark:text-slate-200 font-mono">{historyModalProv.content}</p>
+              </div>
+              {[...(historyModalProv.versionHistory || [])].reverse().map((v, i) => (
+                <div key={i} className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40">
+                  <div className="font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    v{v.version} · {v.updatedAt} · Page {v.sourcePageNumber}
+                    {v.changeNote && <span className="ml-2 font-normal text-slate-500">({v.changeNote})</span>}
+                  </div>
+                  <p className="whitespace-pre-wrap text-slate-600 dark:text-slate-400 font-mono">{v.content}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Original Source Page Viewer Modal */}
+      {sourceModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="w-full max-w-2xl max-h-[82vh] flex flex-col bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">{sourceModal.documentName}</h3>
+                <p className="text-xs text-pink-600 dark:text-pink-400">Original Page {sourceModal.pageNumber}</p>
+              </div>
+              <button onClick={() => setSourceModal(null)} className="p-1 text-slate-400 hover:text-slate-600">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-5 overflow-y-auto text-xs font-mono whitespace-pre-wrap leading-relaxed text-slate-800 dark:text-slate-200">
+              {sourceModal.loading ? 'Loading original document page...' : sourceModal.text}
+            </div>
           </div>
         </div>
       )}

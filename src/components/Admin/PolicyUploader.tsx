@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useMemo } from 'react';
 import {
   Upload,
   FileText,
@@ -18,9 +18,21 @@ import {
   Briefcase,
   BookOpen,
   Loader2,
-  Info
+  Info,
+  Layers,
+  GitCompare,
+  CopyCheck,
+  FileSearch
 } from 'lucide-react';
-import { PolicyCategory, PolicyRole, DraftPolicyCategory } from '../../types';
+import {
+  DocumentDuplicateInfo,
+  DocumentPage,
+  DraftPolicyModule,
+  DraftProvisionItem,
+  DuplicateMatchStatus,
+  PolicyCategory,
+  PolicyRole
+} from '../../types';
 
 interface PolicyUploaderProps {
   existingPolicies: PolicyCategory[];
@@ -28,6 +40,7 @@ interface PolicyUploaderProps {
 }
 
 type UploadStep = 'select-type' | 'drop-file' | 'preview-text' | 'analyzing' | 'review' | 'done';
+type ReviewFilter = 'all' | 'new' | 'modified' | 'conflict' | 'exact_duplicate';
 
 const MAX_FILE_MB = 20;
 const ALLOWED_EXTS = ['.pdf', '.docx', '.txt'];
@@ -40,10 +53,39 @@ function ConfidenceBadge({ score }: { score?: number }) {
     pct >= 50 ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' :
                 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300';
   return (
-    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${color}`}>
-      AI {pct}% confident
+    <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${color}`}>
+      AI {pct}%
     </span>
   );
+}
+
+function MatchStatusBadge({ status }: { status: DuplicateMatchStatus }) {
+  switch (status) {
+    case 'new':
+      return (
+        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+          New Provision
+        </span>
+      );
+    case 'exact_duplicate':
+      return (
+        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+          Existing Duplicate
+        </span>
+      );
+    case 'modified':
+      return (
+        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+          Modified Existing
+        </span>
+      );
+    case 'conflict':
+      return (
+        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
+          Potential Conflict
+        </span>
+      );
+  }
 }
 
 function StepIndicator({ current, step, label }: { current: UploadStep; step: UploadStep; label: string }) {
@@ -69,7 +111,6 @@ function StepIndicator({ current, step, label }: { current: UploadStep; step: Up
 }
 
 export const PolicyUploader: React.FC<PolicyUploaderProps> = ({
-  existingPolicies,
   onUpdatePolicies
 }) => {
   const [step, setStep] = useState<UploadStep>('select-type');
@@ -80,6 +121,8 @@ export const PolicyUploader: React.FC<PolicyUploaderProps> = ({
   const [uploadLoading, setUploadLoading] = useState(false);
   const [fileName, setFileName] = useState('');
   const [wordCount, setWordCount] = useState(0);
+  const [pageCount, setPageCount] = useState(0);
+  const [pages, setPages] = useState<DocumentPage[]>([]);
   const [extractedText, setExtractedText] = useState('');
   const [showFullText, setShowFullText] = useState(false);
 
@@ -88,13 +131,39 @@ export const PolicyUploader: React.FC<PolicyUploaderProps> = ({
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [wasTruncated, setWasTruncated] = useState(false);
   const [warningMessage, setWarningMessage] = useState('');
-  const [drafts, setDrafts] = useState<DraftPolicyCategory[]>([]);
 
-  const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editBuf, setEditBuf] = useState<Partial<DraftPolicyCategory>>({});
+  const [documentId, setDocumentId] = useState('');
+  const [documentDuplicate, setDocumentDuplicate] = useState<DocumentDuplicateInfo | null>(null);
+  const [draftModules, setDraftModules] = useState<DraftPolicyModule[]>([]);
+  const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('all');
 
-  const [approvedCount, setApprovedCount] = useState(0);
+  const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({});
+  const [expandedSubtopics, setExpandedSubtopics] = useState<Record<string, boolean>>({});
+  const [editingProvId, setEditingProvId] = useState<string | null>(null);
+  const [editBuf, setEditBuf] = useState<{
+    title: string;
+    content: string;
+    conditions: string;
+    eligibilityRequirements: string;
+    exceptions: string;
+    keywords: string;
+    sourcePageNumber: number;
+  }>({
+    title: '',
+    content: '',
+    conditions: '',
+    eligibilityRequirements: '',
+    exceptions: '',
+    keywords: '',
+    sourcePageNumber: 1
+  });
+
+  const [sourcePreviewPage, setSourcePreviewPage] = useState<number | null>(null);
+  const [isCommitting, setIsCommitting] = useState(false);
+  const [commitStats, setCommitStats] = useState<{ addedCount: number; updatedCount: number }>({
+    addedCount: 0,
+    updatedCount: 0
+  });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -104,6 +173,8 @@ export const PolicyUploader: React.FC<PolicyUploaderProps> = ({
     setUploadLoading(false);
     setFileName('');
     setWordCount(0);
+    setPageCount(0);
+    setPages([]);
     setExtractedText('');
     setShowFullText(false);
     setAnalysisError('');
@@ -111,11 +182,15 @@ export const PolicyUploader: React.FC<PolicyUploaderProps> = ({
     setIsAnalyzing(false);
     setWasTruncated(false);
     setWarningMessage('');
-    setDrafts([]);
-    setExpandedId(null);
-    setEditingId(null);
-    setEditBuf({});
-    setApprovedCount(0);
+    setDocumentId('');
+    setDocumentDuplicate(null);
+    setDraftModules([]);
+    setReviewFilter('all');
+    setExpandedModules({});
+    setExpandedSubtopics({});
+    setEditingProvId(null);
+    setSourcePreviewPage(null);
+    setCommitStats({ addedCount: 0, updatedCount: 0 });
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
@@ -143,6 +218,8 @@ export const PolicyUploader: React.FC<PolicyUploaderProps> = ({
       if (!res.ok || !data.success) throw new Error(data.message || 'Upload failed.');
       setFileName(data.fileName);
       setWordCount(data.wordCount);
+      setPageCount(data.pageCount || (Array.isArray(data.pages) ? data.pages.length : 1));
+      setPages(Array.isArray(data.pages) ? data.pages : []);
       setExtractedText(data.text);
       setStep('preview-text');
     } catch (err: any) {
@@ -175,7 +252,12 @@ export const PolicyUploader: React.FC<PolicyUploaderProps> = ({
       const res = await fetch('/api/admin/analyze-policy', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: extractedText, policyType })
+        body: JSON.stringify({
+          text: extractedText,
+          pages,
+          fileName,
+          policyType
+        })
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -184,7 +266,27 @@ export const PolicyUploader: React.FC<PolicyUploaderProps> = ({
         }
         throw new Error(data.message || 'AI analysis failed.');
       }
-      setDrafts(data.drafts as DraftPolicyCategory[]);
+
+      const modules: DraftPolicyModule[] = Array.isArray(data.draftModules) ? data.draftModules : [];
+      setDocumentId(data.documentId || '');
+      setDocumentDuplicate(data.documentDuplicate || null);
+      setDraftModules(modules);
+      if (Array.isArray(data.pages) && data.pages.length > 0) {
+        setPages(data.pages);
+      }
+
+      const modExp: Record<string, boolean> = {};
+      const subExp: Record<string, boolean> = {};
+      modules.forEach(m => {
+        modExp[m.id] = true;
+        m.subtopics.forEach(s => {
+          subExp[s.id] = true;
+        });
+      });
+      setExpandedModules(modExp);
+      setExpandedSubtopics(subExp);
+      setReviewFilter('all');
+
       setWasTruncated(Boolean(data.wasTruncated));
       setWarningMessage(data.warning || '');
       setStep('review');
@@ -200,81 +302,184 @@ export const PolicyUploader: React.FC<PolicyUploaderProps> = ({
     }
   };
 
-  const toggleApprove = (id: string) =>
-    setDrafts(prev => prev.map(d => d.id === id ? { ...d, approved: !d.approved } : d));
+  const reviewStats = useMemo(() => {
+    let totalProvisions = 0;
+    let totalSubtopics = 0;
+    let newCount = 0;
+    let duplicateCount = 0;
+    let modifiedCount = 0;
+    let conflictCount = 0;
+    let approvedCount = 0;
 
-  const approveAll = () => setDrafts(prev => prev.map(d => ({ ...d, approved: true })));
-  const rejectAll  = () => setDrafts(prev => prev.map(d => ({ ...d, approved: false })));
-
-  const startEdit = (d: DraftPolicyCategory) => {
-    setEditingId(d.id);
-    setEditBuf({ title: d.title, summary: d.summary, content: d.content, keywords: d.keywords, pageNumber: d.pageNumber });
-    setExpandedId(d.id);
-  };
-
-  const saveEdit = (id: string) => {
-    setDrafts(prev => prev.map(d => d.id === id ? {
-      ...d,
-      title: String(editBuf.title ?? d.title).trim(),
-      summary: String(editBuf.summary ?? d.summary).trim(),
-      content: String(editBuf.content ?? d.content).trim(),
-      keywords: editBuf.keywords ?? d.keywords,
-      pageNumber: Number(editBuf.pageNumber) || d.pageNumber,
-      edited: true
-    } : d));
-    setEditingId(null);
-    setEditBuf({});
-  };
-
-  const cancelEdit = () => { setEditingId(null); setEditBuf({}); };
-
-  const handleApproveAndMerge = () => {
-    const approved = drafts.filter(d => d.approved);
-    if (approved.length === 0) return;
-
-    const now = new Date().toISOString().slice(0, 10);
-    const newPolicies: PolicyCategory[] = approved.map((d, index) => ({
-      id: d.id,
-      title: d.title,
-      policyType: d.policyType,
-      pageNumber: existingPolicies.filter(policy => policy.policyType === d.policyType).length + index + 1,
-      sourcePageNumber: d.pageNumber,
-      lastUpdated: now,
-      summary: d.summary,
-      content: d.content,
-      keywords: d.keywords
-    }));
-
-    const existingTitles = existingPolicies.map(p => p.title.toLowerCase());
-    const duplicates = newPolicies.filter(p => existingTitles.includes(p.title.toLowerCase()));
-    if (duplicates.length > 0) {
-      const names = duplicates.map(d => `"${d.title}"`).join(', ');
-      const ok = window.confirm(
-        `\u26a0\ufe0f The following category titles already exist:\n\n${names}\n\nDo you want to add them anyway as separate entries?`
-      );
-      if (!ok) return;
+    for (const mod of draftModules) {
+      totalSubtopics += mod.subtopics.length;
+      for (const sub of mod.subtopics) {
+        for (const prov of sub.provisions) {
+          totalProvisions++;
+          if (prov.matchStatus === 'new') newCount++;
+          else if (prov.matchStatus === 'exact_duplicate') duplicateCount++;
+          else if (prov.matchStatus === 'modified') modifiedCount++;
+          else if (prov.matchStatus === 'conflict') conflictCount++;
+          if (prov.approved) approvedCount++;
+        }
+      }
     }
 
-    onUpdatePolicies([...existingPolicies, ...newPolicies]);
-    setApprovedCount(approved.length);
-    setStep('done');
+    return {
+      totalModules: draftModules.length,
+      totalSubtopics,
+      totalProvisions,
+      newCount,
+      duplicateCount,
+      modifiedCount,
+      conflictCount,
+      approvedCount
+    };
+  }, [draftModules]);
+
+  const toggleProvisionApprove = (modId: string, subId: string, provId: string) => {
+    setDraftModules(prev => prev.map(mod => {
+      if (mod.id !== modId) return mod;
+      return {
+        ...mod,
+        subtopics: mod.subtopics.map(sub => {
+          if (sub.id !== subId) return sub;
+          return {
+            ...sub,
+            provisions: sub.provisions.map(p => p.id === provId ? { ...p, approved: !p.approved } : p)
+          };
+        })
+      };
+    }));
   };
 
-  const approvedDrafts = drafts.filter(d => d.approved).length;
+  const approveAllNew = () => {
+    setDraftModules(prev => prev.map(mod => ({
+      ...mod,
+      subtopics: mod.subtopics.map(sub => ({
+        ...sub,
+        provisions: sub.provisions.map(p =>
+          p.matchStatus === 'new' ? { ...p, approved: true } : p
+        )
+      }))
+    })));
+  };
+
+  const approveAllActionable = () => {
+    setDraftModules(prev => prev.map(mod => ({
+      ...mod,
+      subtopics: mod.subtopics.map(sub => ({
+        ...sub,
+        provisions: sub.provisions.map(p =>
+          p.matchStatus !== 'exact_duplicate' ? { ...p, approved: true } : p
+        )
+      }))
+    })));
+  };
+
+  const rejectAll = () => {
+    setDraftModules(prev => prev.map(mod => ({
+      ...mod,
+      subtopics: mod.subtopics.map(sub => ({
+        ...sub,
+        provisions: sub.provisions.map(p => ({ ...p, approved: false }))
+      }))
+    })));
+  };
+
+  const startEditProvision = (prov: DraftProvisionItem) => {
+    setEditingProvId(prov.id);
+    setEditBuf({
+      title: prov.title,
+      content: prov.content,
+      conditions: prov.conditions.join('\n'),
+      eligibilityRequirements: prov.eligibilityRequirements.join('\n'),
+      exceptions: prov.exceptions.join('\n'),
+      keywords: prov.keywords.join(', '),
+      sourcePageNumber: prov.sourcePageNumber
+    });
+  };
+
+  const saveEditProvision = (modId: string, subId: string, provId: string) => {
+    setDraftModules(prev => prev.map(mod => {
+      if (mod.id !== modId) return mod;
+      return {
+        ...mod,
+        subtopics: mod.subtopics.map(sub => {
+          if (sub.id !== subId) return sub;
+          return {
+            ...sub,
+            provisions: sub.provisions.map(p => {
+              if (p.id !== provId) return p;
+              const pageNum = Math.max(1, Number(editBuf.sourcePageNumber) || p.sourcePageNumber);
+              return {
+                ...p,
+                title: editBuf.title.trim() || p.title,
+                content: editBuf.content.trim() || p.content,
+                conditions: editBuf.conditions.split('\n').map(s => s.trim()).filter(Boolean),
+                eligibilityRequirements: editBuf.eligibilityRequirements.split('\n').map(s => s.trim()).filter(Boolean),
+                exceptions: editBuf.exceptions.split('\n').map(s => s.trim()).filter(Boolean),
+                keywords: editBuf.keywords.split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
+                sourcePageNumber: pageNum,
+                pageNumbers: [pageNum],
+                edited: true
+              };
+            })
+          };
+        })
+      };
+    }));
+    setEditingProvId(null);
+  };
+
+  const handleCommitApproved = async () => {
+    if (reviewStats.approvedCount === 0 || isCommitting) return;
+    setIsCommitting(true);
+    try {
+      const res = await fetch('/api/admin/commit-modular-policies', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          documentId,
+          fileName,
+          policyType,
+          text: extractedText,
+          pages,
+          draftModules
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'Could not save approved modular policies.');
+      }
+      onUpdatePolicies(data.policies);
+      setCommitStats({ addedCount: data.addedCount || 0, updatedCount: data.updatedCount || 0 });
+      setStep('done');
+    } catch (err: any) {
+      alert(err?.message || 'Failed to save modular policies.');
+    } finally {
+      setIsCommitting(false);
+    }
+  };
+
+  const sourcePageData = useMemo(() => {
+    if (sourcePreviewPage === null) return null;
+    return pages.find(p => p.pageNumber === sourcePreviewPage) || null;
+  }, [pages, sourcePreviewPage]);
 
   return (
     <div className="flex flex-col gap-6 p-1">
 
       {/* Step indicator */}
       <div className="flex flex-wrap gap-x-4 gap-y-2 select-none">
-        {(['select-type','drop-file','preview-text','analyzing','review','done'] as UploadStep[]).map((s, i, arr) => (
+        {(['select-type', 'drop-file', 'preview-text', 'analyzing', 'review', 'done'] as UploadStep[]).map((s, i, arr) => (
           <React.Fragment key={s}>
             <StepIndicator current={step} step={s} label={
               s === 'select-type' ? 'Select Type' :
               s === 'drop-file'   ? 'Upload File' :
               s === 'preview-text'? 'Preview Text':
-              s === 'analyzing'   ? 'AI Analysis' :
-              s === 'review'      ? 'Review'       : 'Done'
+              s === 'analyzing'   ? 'Modular AI'  :
+              s === 'review'      ? 'Review Diff' : 'Done'
             } />
             {i < arr.length - 1 && <span className="text-slate-300 dark:text-slate-700 self-center text-xs">›</span>}
           </React.Fragment>
@@ -288,7 +493,7 @@ export const PolicyUploader: React.FC<PolicyUploaderProps> = ({
             <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100 mb-1">Step 1 — Select Policy Type</h3>
             <p className="text-sm text-slate-500 dark:text-slate-400">
               Choose whether this handbook contains <strong>Consultant</strong> or <strong>Employee</strong> policies.
-              All AI-generated categories will be tagged with this type.
+              All extracted parent modules, subtopics, and provisions will be indexed under this policy book.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-4 max-w-md">
@@ -353,7 +558,7 @@ export const PolicyUploader: React.FC<PolicyUploaderProps> = ({
             {uploadLoading ? (
               <>
                 <Loader2 className="w-10 h-10 text-pink-400 animate-spin" />
-                <p className="text-sm font-medium text-slate-600 dark:text-slate-300">Extracting text…</p>
+                <p className="text-sm font-medium text-slate-600 dark:text-slate-300">Extracting text &amp; page structure…</p>
               </>
             ) : (
               <>
@@ -397,7 +602,7 @@ export const PolicyUploader: React.FC<PolicyUploaderProps> = ({
           <div className="flex items-start justify-between gap-2">
             <div>
               <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100 mb-1">Step 3 — Review Extracted Text</h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400">Verify the text looks correct before sending to AI.</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">Verify the extracted text and page count before running modular AI analysis.</p>
             </div>
             <button onClick={handleReset} className="text-xs text-slate-400 hover:text-red-500 flex items-center gap-1 shrink-0">
               <RotateCcw className="w-3 h-3" /> Start over
@@ -409,14 +614,14 @@ export const PolicyUploader: React.FC<PolicyUploaderProps> = ({
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-slate-700 dark:text-slate-200 truncate">{fileName}</p>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                {wordCount.toLocaleString()} words · {extractedText.length.toLocaleString()} chars
-                {extractedText.length > 85000 ? (
+                {pageCount} {pageCount === 1 ? 'page' : 'pages'} · {wordCount.toLocaleString()} words · {extractedText.length.toLocaleString()} chars
+                {extractedText.length > 60000 ? (
                   <span className="ml-2 text-emerald-600 dark:text-emerald-400 font-medium">
-                    (Large documents are split into sections and analyzed two at a time)
+                    (Long document will be processed completely in chunked passes)
                   </span>
                 ) : (
                   <span className="ml-2 text-emerald-600 dark:text-emerald-400 font-medium">
-                    (Document will be analyzed in 1 fast pass to protect your Gemini quota)
+                    (Single-pass modular extraction + duplicate check)
                   </span>
                 )}
               </p>
@@ -473,7 +678,7 @@ export const PolicyUploader: React.FC<PolicyUploaderProps> = ({
             >
               {isAnalyzing ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" /> Analyzing Document...
+                  <Loader2 className="w-4 h-4 animate-spin" /> Extracting Modular Policies...
                 </>
               ) : isQuotaExceeded ? (
                 <>
@@ -481,7 +686,7 @@ export const PolicyUploader: React.FC<PolicyUploaderProps> = ({
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4" /> Analyze with AI
+                  <Sparkles className="w-4 h-4" /> Extract Modular Policies with AI
                 </>
               )}
             </button>
@@ -505,21 +710,24 @@ export const PolicyUploader: React.FC<PolicyUploaderProps> = ({
             <Sparkles className="absolute inset-0 m-auto w-6 h-6 text-pink-400" />
           </div>
           <div className="text-center">
-            <p className="text-base font-semibold text-slate-700 dark:text-slate-200">Gemini is reading your document…</p>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Identifying policy sections and generating summaries</p>
+            <p className="text-base font-semibold text-slate-700 dark:text-slate-200">Gemini is performing modular policy extraction…</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Discovering parent modules, subtopics, conditions, eligibility, exceptions, and comparing against existing rules
+            </p>
           </div>
         </div>
       )}
 
-      {/* ── STEP 5: Review Drafts ────────────────────────────────────────────── */}
+      {/* ── STEP 5: Hierarchical Review & Duplicate Diff ────────────────────── */}
       {step === 'review' && (
         <div className="flex flex-col gap-4">
           <div className="flex items-start justify-between gap-2 flex-wrap">
             <div>
-              <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100 mb-1">Step 5 — Review AI-Generated Categories</h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                {drafts.length} categories detected from <strong>{fileName}</strong>.
-                Approve, edit, or reject each one before adding to the policy library.
+              <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100 mb-1">
+                Step 5 — Review Modular Extractions &amp; Changes
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Extracted from <strong>{fileName}</strong> ({pageCount} pages): {reviewStats.totalModules} parent modules, {reviewStats.totalSubtopics} subtopics, {reviewStats.totalProvisions} provisions.
               </p>
             </div>
             <button onClick={handleReset} className="text-xs text-slate-400 hover:text-red-500 flex items-center gap-1 shrink-0">
@@ -527,112 +735,370 @@ export const PolicyUploader: React.FC<PolicyUploaderProps> = ({
             </button>
           </div>
 
-          {(wasTruncated || Boolean(warningMessage)) && (
-            <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-xs">
-              <Info className="w-4 h-4 shrink-0" />
-              {warningMessage || 'The document analysis was partially incomplete due to an error in processing some sections. The categories below represent the sections successfully analyzed.'}
+          {documentDuplicate && (
+            <div className={`flex items-start gap-2.5 p-3.5 rounded-xl border text-xs ${
+              documentDuplicate.status === 'exact_duplicate'
+                ? 'bg-slate-100 dark:bg-slate-800/80 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                : documentDuplicate.status === 'partial_update' || documentDuplicate.status === 'similar_document'
+                ? 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200'
+                : 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
+            }`}>
+              <CopyCheck className="w-4 h-4 mt-0.5 shrink-0" />
+              <div>
+                <div className="font-bold">
+                  {documentDuplicate.status === 'exact_duplicate'
+                    ? 'Exact Duplicate Document Detected — No New Policy Content Found'
+                    : documentDuplicate.status === 'partial_update'
+                    ? 'Updated / Partially Overlapping Document Detected'
+                    : documentDuplicate.status === 'similar_document'
+                    ? 'Similar Document Found in Knowledge Base'
+                    : 'New Policy Document'}
+                </div>
+                <p className="mt-0.5 opacity-90">{documentDuplicate.message}</p>
+              </div>
             </div>
           )}
 
-          <div className="flex items-center gap-3">
-            <button onClick={approveAll} className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-900/30 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-medium transition-colors">
-              <CheckCircle2 className="w-3.5 h-3.5" /> Approve All
-            </button>
-            <button onClick={rejectAll} className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-700 dark:text-red-300 font-medium transition-colors">
-              <XCircle className="w-3.5 h-3.5" /> Reject All
-            </button>
-            <span className="ml-auto text-xs text-slate-500 dark:text-slate-400">{approvedDrafts} of {drafts.length} approved</span>
+          {(wasTruncated || Boolean(warningMessage)) && (
+            <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-xs">
+              <Info className="w-4 h-4 shrink-0" />
+              {warningMessage || 'The document analysis was partially incomplete due to an error in processing some sections.'}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              {([
+                { key: 'all', label: `All (${reviewStats.totalProvisions})` },
+                { key: 'new', label: `New (${reviewStats.newCount})` },
+                { key: 'modified', label: `Modified (${reviewStats.modifiedCount})` },
+                { key: 'conflict', label: `Conflicts (${reviewStats.conflictCount})` },
+                { key: 'exact_duplicate', label: `Duplicates (${reviewStats.duplicateCount})` }
+              ] as { key: ReviewFilter; label: string }[]).map(f => (
+                <button
+                  key={f.key}
+                  onClick={() => setReviewFilter(f.key)}
+                  className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
+                    reviewFilter === f.key
+                      ? 'bg-pink-600 text-white'
+                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={approveAllNew}
+                disabled={reviewStats.newCount === 0}
+                className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-semibold disabled:opacity-40"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" /> Approve All New ({reviewStats.newCount})
+              </button>
+              {(reviewStats.modifiedCount > 0 || reviewStats.conflictCount > 0) && (
+                <button
+                  onClick={approveAllActionable}
+                  className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 font-semibold"
+                >
+                  <Check className="w-3.5 h-3.5" /> Approve New &amp; Updates
+                </button>
+              )}
+              <button
+                onClick={rejectAll}
+                className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 font-semibold"
+              >
+                <XCircle className="w-3.5 h-3.5" /> Reject All
+              </button>
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                {reviewStats.approvedCount} / {reviewStats.totalProvisions} approved
+              </span>
+            </div>
           </div>
 
-          <div className="flex flex-col gap-3">
-            {drafts.map(draft => {
-              const isExpanded = expandedId === draft.id;
-              const isEditing  = editingId  === draft.id;
-              return (
-                <div key={draft.id} className={`rounded-xl border-2 transition-all ${
-                  draft.approved
-                    ? 'border-emerald-300 dark:border-emerald-700 bg-emerald-50/50 dark:bg-emerald-950/10'
-                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'
-                }`}>
-                  {/* Card header */}
-                  <div className="flex items-center gap-3 px-4 py-3">
-                    <button
-                      id={`draft-approve-${draft.id}`}
-                      onClick={() => toggleApprove(draft.id)}
-                      title={draft.approved ? 'Click to reject' : 'Click to approve'}
-                      className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
-                        draft.approved ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600 hover:border-emerald-400'
-                      }`}
-                    >
-                      {draft.approved && <Check className="w-3.5 h-3.5" />}
-                    </button>
+          <div className="flex flex-col gap-4">
+            {draftModules.map(mod => {
+              const visibleSubtopics = mod.subtopics
+                .map(sub => ({
+                  ...sub,
+                  provisions: sub.provisions.filter(p => reviewFilter === 'all' || p.matchStatus === reviewFilter)
+                }))
+                .filter(sub => sub.provisions.length > 0);
 
-                    <div className="flex-1 min-w-0">
-                      {isEditing ? (
-                        <input
-                          value={String(editBuf.title ?? draft.title)}
-                          onChange={e => setEditBuf(b => ({ ...b, title: e.target.value }))}
-                          className="w-full text-sm font-semibold px-2 py-1 rounded border border-pink-300 dark:border-pink-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100"
-                        />
-                      ) : (
-                        <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
-                          {draft.title}
-                          {draft.edited && <span className="ml-2 text-[10px] text-violet-500 font-normal">(edited)</span>}
-                        </p>
-                      )}
-                      <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                        <span className="text-xs text-slate-500 dark:text-slate-400">Page {draft.pageNumber}</span>
-                        <ConfidenceBadge score={draft.confidence} />
+              if (visibleSubtopics.length === 0) return null;
+
+              const isModExpanded = expandedModules[mod.id] !== false;
+              return (
+                <div key={mod.id} className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
+                  <div
+                    onClick={() => setExpandedModules(prev => ({ ...prev, [mod.id]: !isModExpanded }))}
+                    className="flex items-center justify-between gap-3 px-4 py-3.5 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 cursor-pointer"
+                  >
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <Layers className="w-4 h-4 text-pink-500 mt-0.5 shrink-0" />
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h4 className="text-sm font-bold text-slate-900 dark:text-white">{mod.title}</h4>
+                          <span className="text-[11px] px-2 py-0.5 rounded-full bg-pink-100 dark:bg-pink-950/60 text-pink-700 dark:text-pink-300 font-semibold">
+                            Page {mod.pageNumber}
+                          </span>
+                          {mod.matchedModuleId && (
+                            <span className="text-[11px] px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-medium">
+                              Matches Existing Module
+                            </span>
+                          )}
+                          <ConfidenceBadge score={mod.confidence} />
+                        </div>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">{mod.summary}</p>
                       </div>
                     </div>
-
-                    <div className="flex items-center gap-1 shrink-0">
-                      {isEditing ? (
-                        <>
-                          <button onClick={() => saveEdit(draft.id)} title="Save edits" className="p-1.5 rounded-md text-emerald-600 hover:bg-emerald-100 dark:hover:bg-emerald-900/30"><Save className="w-4 h-4" /></button>
-                          <button onClick={cancelEdit} title="Cancel" className="p-1.5 rounded-md text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"><X className="w-4 h-4" /></button>
-                        </>
-                      ) : (
-                        <button onClick={() => startEdit(draft)} title="Edit" className="p-1.5 rounded-md text-slate-400 hover:text-violet-500 hover:bg-violet-50 dark:hover:bg-violet-950/30"><Edit3 className="w-4 h-4" /></button>
-                      )}
-                      <button onClick={() => setExpandedId(isExpanded ? null : draft.id)} title={isExpanded ? 'Collapse' : 'Expand'} className="p-1.5 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
-                        {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                      </button>
-                      <button onClick={() => toggleApprove(draft.id)} title="Toggle approval" className={`p-1.5 rounded-md transition-colors ${draft.approved ? 'text-emerald-500 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30' : 'text-slate-300 dark:text-slate-600'}`}>
-                        <XCircle className="w-4 h-4" />
-                      </button>
-                    </div>
+                    <button type="button" className="p-1 text-slate-400 hover:text-slate-600">
+                      {isModExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                    </button>
                   </div>
 
-                  {/* Expanded detail */}
-                  {isExpanded && (
-                    <div className="px-4 pb-4 flex flex-col gap-3 border-t border-slate-100 dark:border-slate-800 pt-3">
-                      <div>
-                        <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Summary</label>
-                        {isEditing ? (
-                          <textarea value={String(editBuf.summary ?? draft.summary)} onChange={e => setEditBuf(b => ({ ...b, summary: e.target.value }))} rows={2} className="mt-1 w-full text-sm px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 resize-none" />
-                        ) : (
-                          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{draft.summary}</p>
-                        )}
-                      </div>
-                      <div>
-                        <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Keywords</label>
-                        {isEditing ? (
-                          <input value={(editBuf.keywords ?? draft.keywords).join(', ')} onChange={e => setEditBuf(b => ({ ...b, keywords: e.target.value.split(',').map(s => s.trim()).filter(Boolean) }))} className="mt-1 w-full text-sm px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200" />
-                        ) : (
-                          <div className="mt-1 flex flex-wrap gap-1">
-                            {draft.keywords.map(kw => <span key={kw} className="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">{kw}</span>)}
+                  {isModExpanded && (
+                    <div className="p-3 sm:p-4 space-y-3">
+                      {visibleSubtopics.map(sub => {
+                        const isSubExpanded = expandedSubtopics[sub.id] !== false;
+                        return (
+                          <div key={sub.id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 overflow-hidden">
+                            <div
+                              onClick={() => setExpandedSubtopics(prev => ({ ...prev, [sub.id]: !isSubExpanded }))}
+                              className="flex items-center justify-between px-3.5 py-2.5 bg-slate-100/70 dark:bg-slate-800/40 cursor-pointer"
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                {sub.code && (
+                                  <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-white dark:bg-slate-800 text-pink-600 dark:text-pink-400 border border-slate-200 dark:border-slate-700">
+                                    {sub.code}
+                                  </span>
+                                )}
+                                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{sub.title}</span>
+                                <span className="text-[11px] text-slate-400">({sub.provisions.length})</span>
+                              </div>
+                              {isSubExpanded ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
+                            </div>
+
+                            {isSubExpanded && (
+                              <div className="p-3 space-y-2.5">
+                                {sub.provisions.map(prov => {
+                                  const isEditing = editingProvId === prov.id;
+                                  return (
+                                    <div
+                                      key={prov.id}
+                                      className={`rounded-xl border p-3.5 transition-all ${
+                                        prov.approved
+                                          ? 'border-emerald-300 dark:border-emerald-700 bg-emerald-50/40 dark:bg-emerald-950/10'
+                                          : prov.matchStatus === 'exact_duplicate'
+                                          ? 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 opacity-85'
+                                          : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'
+                                      }`}
+                                    >
+                                      <div className="flex flex-wrap items-start justify-between gap-2">
+                                        <div className="flex items-start gap-2.5 flex-1 min-w-0">
+                                          <button
+                                            type="button"
+                                            onClick={() => toggleProvisionApprove(mod.id, sub.id, prov.id)}
+                                            title={prov.approved ? 'Reject provision' : 'Approve provision'}
+                                            className={`mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                                              prov.approved
+                                                ? 'bg-emerald-500 border-emerald-500 text-white'
+                                                : 'border-slate-300 dark:border-slate-600 hover:border-emerald-400'
+                                            }`}
+                                          >
+                                            {prov.approved && <Check className="w-3 h-3" />}
+                                          </button>
+                                          <div className="min-w-0 flex-1">
+                                            <div className="flex flex-wrap items-center gap-1.5">
+                                              <span className="text-xs font-bold text-slate-900 dark:text-white">{prov.title}</span>
+                                              <MatchStatusBadge status={prov.matchStatus} />
+                                              <span className="text-[11px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                                                Original Page {prov.sourcePageNumber}
+                                              </span>
+                                              {prov.edited && (
+                                                <span className="text-[10px] font-semibold text-violet-600 dark:text-violet-400">(edited)</span>
+                                              )}
+                                            </div>
+                                          </div>
+                                        </div>
+
+                                        <div className="flex items-center gap-1 shrink-0">
+                                          {pages.length > 0 && (
+                                            <button
+                                              type="button"
+                                              onClick={() => setSourcePreviewPage(prov.sourcePageNumber)}
+                                              className="flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium text-pink-600 dark:text-pink-400 hover:bg-pink-50 dark:hover:bg-pink-950/30"
+                                              title="View original page text"
+                                            >
+                                              <FileSearch className="w-3.5 h-3.5" />
+                                              <span>Source</span>
+                                            </button>
+                                          )}
+                                          {isEditing ? (
+                                            <>
+                                              <button type="button" onClick={() => saveEditProvision(mod.id, sub.id, prov.id)} className="p-1.5 rounded-md text-emerald-600 hover:bg-emerald-100"><Save className="w-3.5 h-3.5" /></button>
+                                              <button type="button" onClick={() => setEditingProvId(null)} className="p-1.5 rounded-md text-slate-400 hover:bg-slate-100"><X className="w-3.5 h-3.5" /></button>
+                                            </>
+                                          ) : (
+                                            <button type="button" onClick={() => startEditProvision(prov)} className="p-1.5 rounded-md text-slate-400 hover:text-violet-500 hover:bg-violet-50 dark:hover:bg-violet-950/30" title="Edit provision">
+                                              <Edit3 className="w-3.5 h-3.5" />
+                                            </button>
+                                          )}
+                                        </div>
+                                      </div>
+
+                                      {(prov.conflictReason || prov.ambiguityFlag) && (
+                                        <div className="mt-2 p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-200 flex items-start gap-1.5">
+                                          <GitCompare className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                                          <span>{prov.conflictReason || prov.ambiguityFlag}</span>
+                                        </div>
+                                      )}
+
+                                      {prov.previousProvision && (prov.matchStatus === 'modified' || prov.matchStatus === 'conflict') && !isEditing && (
+                                        <div className="mt-2.5 grid grid-cols-1 md:grid-cols-2 gap-2.5 text-[11px]">
+                                          <div className="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                                            <div className="font-bold text-slate-600 dark:text-slate-300 mb-1">
+                                              Previous Active (v{prov.previousProvision.version} · Page {prov.previousProvision.sourcePageNumber})
+                                            </div>
+                                            <p className="whitespace-pre-wrap text-slate-600 dark:text-slate-400 font-mono leading-relaxed">
+                                              {prov.previousProvision.content}
+                                            </p>
+                                          </div>
+                                          <div className="p-2.5 rounded-lg bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800">
+                                            <div className="font-bold text-amber-800 dark:text-amber-300 mb-1">
+                                              Uploaded Update (Page {prov.sourcePageNumber})
+                                            </div>
+                                            <p className="whitespace-pre-wrap text-slate-800 dark:text-slate-200 font-mono leading-relaxed">
+                                              {prov.content}
+                                            </p>
+                                          </div>
+                                        </div>
+                                      )}
+
+                                      {isEditing ? (
+                                        <div className="mt-3 space-y-2.5 text-xs">
+                                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                            <div className="sm:col-span-2">
+                                              <label className="block text-[11px] font-semibold text-slate-500 mb-1">Provision Title</label>
+                                              <input
+                                                value={editBuf.title}
+                                                onChange={e => setEditBuf(b => ({ ...b, title: e.target.value }))}
+                                                className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                                              />
+                                            </div>
+                                            <div>
+                                              <label className="block text-[11px] font-semibold text-slate-500 mb-1">Original Page #</label>
+                                              <input
+                                                type="number"
+                                                min={1}
+                                                value={editBuf.sourcePageNumber}
+                                                onChange={e => setEditBuf(b => ({ ...b, sourcePageNumber: Number(e.target.value) }))}
+                                                className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                                              />
+                                            </div>
+                                          </div>
+                                          <div>
+                                            <label className="block text-[11px] font-semibold text-slate-500 mb-1">Detailed Provision Content</label>
+                                            <textarea
+                                              rows={4}
+                                              value={editBuf.content}
+                                              onChange={e => setEditBuf(b => ({ ...b, content: e.target.value }))}
+                                              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono"
+                                            />
+                                          </div>
+                                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                            <div>
+                                              <label className="block text-[11px] font-semibold text-slate-500 mb-1">Eligibility (1 per line)</label>
+                                              <textarea
+                                                rows={2}
+                                                value={editBuf.eligibilityRequirements}
+                                                onChange={e => setEditBuf(b => ({ ...b, eligibilityRequirements: e.target.value }))}
+                                                className="w-full px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                                              />
+                                            </div>
+                                            <div>
+                                              <label className="block text-[11px] font-semibold text-slate-500 mb-1">Conditions (1 per line)</label>
+                                              <textarea
+                                                rows={2}
+                                                value={editBuf.conditions}
+                                                onChange={e => setEditBuf(b => ({ ...b, conditions: e.target.value }))}
+                                                className="w-full px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                                              />
+                                            </div>
+                                            <div>
+                                              <label className="block text-[11px] font-semibold text-slate-500 mb-1">Exceptions (1 per line)</label>
+                                              <textarea
+                                                rows={2}
+                                                value={editBuf.exceptions}
+                                                onChange={e => setEditBuf(b => ({ ...b, exceptions: e.target.value }))}
+                                                className="w-full px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                                              />
+                                            </div>
+                                          </div>
+                                          <div>
+                                            <label className="block text-[11px] font-semibold text-slate-500 mb-1">Keywords (comma-separated)</label>
+                                            <input
+                                              value={editBuf.keywords}
+                                              onChange={e => setEditBuf(b => ({ ...b, keywords: e.target.value }))}
+                                              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"
+                                            />
+                                          </div>
+                                        </div>
+                                      ) : (
+                                        <>
+                                          {(!prov.previousProvision || prov.matchStatus === 'new' || prov.matchStatus === 'exact_duplicate') && (
+                                            <p className="mt-2 text-xs text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
+                                              {prov.content}
+                                            </p>
+                                          )}
+                                          {(prov.eligibilityRequirements.length > 0 || prov.conditions.length > 0 || prov.exceptions.length > 0) && (
+                                            <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+                                              {prov.eligibilityRequirements.length > 0 && (
+                                                <div className="p-2 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/40">
+                                                  <span className="font-bold text-indigo-700 dark:text-indigo-300 block mb-0.5">Eligibility</span>
+                                                  <ul className="list-disc list-inside text-slate-600 dark:text-slate-300 space-y-0.5">
+                                                    {prov.eligibilityRequirements.map((item, i) => <li key={i}>{item}</li>)}
+                                                  </ul>
+                                                </div>
+                                              )}
+                                              {prov.conditions.length > 0 && (
+                                                <div className="p-2 rounded-lg bg-pink-50/70 dark:bg-pink-950/20 border border-pink-100 dark:border-pink-900/40">
+                                                  <span className="font-bold text-pink-700 dark:text-pink-300 block mb-0.5">Conditions</span>
+                                                  <ul className="list-disc list-inside text-slate-600 dark:text-slate-300 space-y-0.5">
+                                                    {prov.conditions.map((item, i) => <li key={i}>{item}</li>)}
+                                                  </ul>
+                                                </div>
+                                              )}
+                                              {prov.exceptions.length > 0 && (
+                                                <div className="p-2 rounded-lg bg-amber-50/70 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/40">
+                                                  <span className="font-bold text-amber-700 dark:text-amber-300 block mb-0.5">Exceptions</span>
+                                                  <ul className="list-disc list-inside text-slate-600 dark:text-slate-300 space-y-0.5">
+                                                    {prov.exceptions.map((item, i) => <li key={i}>{item}</li>)}
+                                                  </ul>
+                                                </div>
+                                              )}
+                                            </div>
+                                          )}
+                                          {prov.keywords.length > 0 && (
+                                            <div className="mt-2 flex flex-wrap gap-1">
+                                              {prov.keywords.map((kw, i) => (
+                                                <span key={i} className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                                                  {kw}
+                                                </span>
+                                              ))}
+                                            </div>
+                                          )}
+                                        </>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
                           </div>
-                        )}
-                      </div>
-                      <div>
-                        <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Full Content</label>
-                        {isEditing ? (
-                          <textarea value={String(editBuf.content ?? draft.content)} onChange={e => setEditBuf(b => ({ ...b, content: e.target.value }))} rows={8} className="mt-1 w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono resize-y" />
-                        ) : (
-                          <pre className="mt-1 text-xs text-slate-600 dark:text-slate-300 whitespace-pre-wrap font-mono bg-slate-50 dark:bg-slate-800/60 rounded-lg p-3 max-h-64 overflow-y-auto">{draft.content}</pre>
-                        )}
-                      </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -640,21 +1106,31 @@ export const PolicyUploader: React.FC<PolicyUploaderProps> = ({
             })}
           </div>
 
-          <div className="flex items-center gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-slate-200 dark:border-slate-800">
             <button
               id="upload-add-approved-btn"
-              onClick={handleApproveAndMerge}
-              disabled={approvedDrafts === 0}
+              onClick={handleCommitApproved}
+              disabled={reviewStats.approvedCount === 0 || isCommitting}
               className={`flex items-center gap-2 px-6 py-2.5 rounded-lg font-semibold text-sm transition-all ${
-                approvedDrafts > 0
+                reviewStats.approvedCount > 0 && !isCommitting
                   ? 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-sm'
                   : 'bg-slate-200 dark:bg-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
               }`}
             >
-              <CheckCircle2 className="w-4 h-4" />
-              Add {approvedDrafts > 0 ? approvedDrafts : ''} Approved to Policy Library
+              {isCommitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+              <span>
+                {isCommitting
+                  ? 'Saving to Knowledge Base...'
+                  : `Commit ${reviewStats.approvedCount > 0 ? reviewStats.approvedCount : ''} Approved Provision${reviewStats.approvedCount === 1 ? '' : 's'}`}
+              </span>
             </button>
-            {approvedDrafts === 0 && <p className="text-xs text-slate-400">Approve at least one category above</p>}
+            {reviewStats.approvedCount === 0 && (
+              <p className="text-xs text-slate-400">
+                {reviewStats.newCount === 0 && reviewStats.modifiedCount === 0 && reviewStats.conflictCount === 0
+                  ? 'All detected provisions already exist in the policy knowledge base (no duplicates will be created).'
+                  : 'Approve at least one new or modified provision above to update the policy library.'}
+              </p>
+            )}
           </div>
         </div>
       )}
@@ -667,11 +1143,12 @@ export const PolicyUploader: React.FC<PolicyUploaderProps> = ({
           </div>
           <div className="text-center">
             <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100">
-              {approvedCount} {approvedCount === 1 ? 'category' : 'categories'} added!
+              Modular Knowledge Base Updated!
             </h3>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-              Approved categories have been merged into the policy library and saved to disk.
-              The chatbot will use them immediately.
+              Added <strong>{commitStats.addedCount}</strong> new provision{commitStats.addedCount === 1 ? '' : 's'} and updated{' '}
+              <strong>{commitStats.updatedCount}</strong> existing provision{commitStats.updatedCount === 1 ? '' : 's'} (with version history preserved).
+              The chatbot and Document Viewer will use them immediately.
             </p>
           </div>
           <button
@@ -681,6 +1158,28 @@ export const PolicyUploader: React.FC<PolicyUploaderProps> = ({
           >
             <Upload className="w-4 h-4" /> Upload Another Document
           </button>
+        </div>
+      )}
+
+      {/* Original Source Page Preview Modal */}
+      {sourcePreviewPage !== null && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="w-full max-w-2xl max-h-[80vh] flex flex-col bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+            <div className="px-5 py-3.5 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+              <div>
+                <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                  Original Source — {fileName}
+                </h4>
+                <p className="text-xs text-pink-600 dark:text-pink-400">Page {sourcePreviewPage} of {pageCount}</p>
+              </div>
+              <button onClick={() => setSourcePreviewPage(null)} className="p-1 text-slate-400 hover:text-slate-600">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-5 overflow-y-auto text-xs font-mono whitespace-pre-wrap leading-relaxed text-slate-800 dark:text-slate-200">
+              {sourcePageData ? sourcePageData.text : 'Original page text unavailable.'}
+            </div>
+          </div>
         </div>
       )}
     </div>

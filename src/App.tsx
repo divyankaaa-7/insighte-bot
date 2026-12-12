@@ -130,6 +130,7 @@ export default function App() {
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
   const [previewCitationCategory, setPreviewCitationCategory] = useState<PolicyCategory | null>(null);
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
+  const [citationTarget, setCitationTarget] = useState<PolicyCitation | null>(null);
 
   // 1. Consultant Entry: No login ID needed
   const handleSelectConsultant = () => {
@@ -210,19 +211,26 @@ export default function App() {
     setEmployeeId('');
     setUserAuthRole(null);
     setCurrentRole('consultant');
+    setCitationTarget(null);
     sessionStorage.removeItem('insighte_admin_auth');
     localStorage.removeItem('insighte_employee_verified');
     localStorage.removeItem('insighte_employee_id');
     setActiveView('dashboard');
   };
 
-  // Handle Citation click in chat: opens Policy Page Preview Modal
+  // Handle Citation click in chat: navigates directly to DocumentViewer at cited document/page
   const handleSelectCitation = (citation: PolicyCitation) => {
-    const found = policies.find(p => p.id === citation.categoryId);
+    if (citation.policyType === 'employee' && !isEmployeeVerified && !isAdminLoggedIn && userAuthRole !== 'admin') {
+      setEmployeeModalMessage('Please verify your Employee ID and password to open Employee Policy documents.');
+      setIsEmployeeModalOpen(true);
+      return;
+    }
+    const found = policies.find(p => p.id === citation.categoryId || p.id === citation.moduleId);
     if (found) {
       setPreviewCitationCategory(found);
-      setIsPreviewModalOpen(true);
     }
+    setCitationTarget({ ...citation });
+    setActiveView('document');
   };
 
   // If on Dashboard, render the small portal selection dashboard
@@ -282,6 +290,9 @@ export default function App() {
             policies={policies}
             currentRole={currentRole}
             isEmployeeVerified={isEmployeeVerified}
+            employeeId={employeeId}
+            citationTarget={citationTarget}
+            onClearCitationTarget={() => setCitationTarget(null)}
             onOpenEmployeeModal={(msg) => {
               setEmployeeModalMessage(msg || '');
               setIsEmployeeModalOpen(true);
