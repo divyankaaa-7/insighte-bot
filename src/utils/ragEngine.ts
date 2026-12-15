@@ -115,6 +115,14 @@ export function checkConsultantQueryingEmployeePolicy(query: string, currentRole
   if (currentRole === 'employee') return false;
 
   const normalized = query.toLowerCase();
+  if (
+    normalized.includes('consultant') &&
+    !normalized.includes('employee') &&
+    !normalized.includes('permanent') &&
+    !normalized.includes('full time')
+  ) {
+    return false;
+  }
   const matchesEmployeeTerm = EMPLOYEE_SPECIFIC_TERMS.some(term => normalized.includes(term));
   if (matchesEmployeeTerm) return true;
 

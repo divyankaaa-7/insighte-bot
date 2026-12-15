@@ -98,6 +98,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [devEmail, setDevEmail] = useState('');
   const [devLink, setDevLink] = useState('');
   const [saveDevContact, setSaveDevContact] = useState(true);
+  const [feedbackRoleTab, setFeedbackRoleTab] = useState<'consultant' | 'employee' | 'admin'>('consultant');
   const hasLoadedFeedback = useRef(false);
 
   // Selected category in active tab
@@ -1826,6 +1827,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
 
       {activeTab === 'feedback' && (() => {
+        const consultantFeedback = chatFeedback.filter(item => item.role === 'consultant');
+        const employeeFeedback = chatFeedback.filter(item => item.role === 'employee');
+        const adminFeedback = chatFeedback.filter(item => item.role === 'admin');
+        const filteredFeedback = (
+          feedbackRoleTab === 'consultant'
+            ? consultantFeedback
+            : feedbackRoleTab === 'employee'
+            ? employeeFeedback
+            : adminFeedback
+        ).slice().sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
         const toggleFeedbackSelection = (id: string) => {
           setSelectedFeedbackIds(prev =>
             prev.includes(id) ? prev.filter(itemId => itemId !== id) : [...prev, id]
@@ -1844,7 +1856,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ ids })
             });
-            const result = await response.json();
+            const rawText = await response.text();
+            let result: { message?: string; feedback?: ChatFeedback[] } = {};
+            try {
+              result = rawText ? JSON.parse(rawText) : {};
+            } catch {
+              throw new Error('Feedback delete service is unavailable. Please restart the server and try again.');
+            }
             if (!response.ok) throw new Error(result.message || 'Could not delete feedback.');
             setChatFeedback(Array.isArray(result.feedback) ? result.feedback : chatFeedback.filter(f => !ids.includes(f.id)));
             setSelectedFeedbackIds(prev => prev.filter(id => !ids.includes(id)));
@@ -1855,13 +1873,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
         const handleSendToDevelopers = async (mode: 'whatsapp' | 'email' | 'csv' | 'pdf' | 'copy') => {
           if (selectedFeedbackIds.length === 0) return;
-          if (!devName.trim()) {
+          if ((mode === 'whatsapp' || mode === 'email') && !devName.trim()) {
             alert('Please enter the developer name.');
             return;
           }
           const selectedItems = chatFeedback.filter(item => selectedFeedbackIds.includes(item.id));
           const developerPayload = {
-            name: devName.trim(),
+            name: devName.trim() || 'Developer',
             contact: devContact.trim(),
             email: devEmail.trim(),
             link: devLink.trim()
@@ -1911,7 +1929,48 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             link.click();
             URL.revokeObjectURL(url);
           } else if (mode === 'pdf') {
-            window.print();
+            const esc = (s: unknown) =>
+              String(s ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+            const itemsHtml = selectedItems
+              .map(
+                (item, idx) => `
+                <div style="border:1px solid #cbd5e1;border-radius:10px;padding:14px;margin-bottom:14px;page-break-inside:avoid;">
+                  <div style="font-size:11px;color:#64748b;margin-bottom:6px;">
+                    <strong>#${idx + 1}</strong> · ${esc(item.role)}${item.rating ? ` · ${esc(item.rating)}` : ''} · ${esc(new Date(item.createdAt).toLocaleString())}
+                  </div>
+                  <div style="margin-bottom:6px;font-size:12px;"><strong>Question:</strong><br/>${esc(item.question)}</div>
+                  <div style="margin-bottom:6px;font-size:12px;"><strong>Answer:</strong><br/>${esc(item.answer)}</div>
+                  <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:6px;padding:8px;font-size:12px;">
+                    <strong>Comment:</strong><br/>${esc(item.comment)}
+                  </div>
+                </div>`
+              )
+              .join('');
+            const printWin = window.open('', '_blank', 'width=850,height=900');
+            if (printWin) {
+              printWin.document.write(`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Insighte Bot — Developer Feedback Report</title>
+</head>
+<body style="font-family:system-ui,-apple-system,sans-serif;color:#0f172a;max-width:800px;margin:24px auto;padding:0 16px;">
+  <h1 style="font-size:20px;margin-bottom:4px;">Insighte Bot — Developer Feedback Report</h1>
+  <p style="font-size:12px;color:#475569;margin-top:0;">
+    Developer: <strong>${esc(developerPayload.name)}</strong>${developerPayload.email ? ` (${esc(developerPayload.email)})` : ''}${developerPayload.contact ? ` · ${esc(developerPayload.contact)}` : ''} · ${esc(new Date().toLocaleString())}
+  </p>
+  <hr style="border:none;border-top:1px solid #e2e8f0;margin:16px 0;" />
+  ${itemsHtml}
+</body>
+</html>`);
+              printWin.document.close();
+              printWin.focus();
+              printWin.print();
+            }
           } else if (mode === 'copy') {
             try {
               await navigator.clipboard?.writeText(`Insighte Bot Feedback (${selectedItems.length} items) for ${developerPayload.name}\n\n${bodyText}`);
@@ -1928,10 +1987,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ items: selectedItems, developer: developerPayload })
             });
-            const result = await response.json();
+            const rawText = await response.text();
+            let result: { message?: string } = {};
+            try {
+              result = rawText ? JSON.parse(rawText) : {};
+            } catch {
+              throw new Error('Feedback service is unavailable. Please restart the server and try again.');
+            }
             if (!response.ok) throw new Error(result.message || 'Could not send feedback to developers.');
 
-            if (saveDevContact) {
+            if (saveDevContact && devName.trim()) {
               const updatedDevs = [
                 developerPayload,
                 ...savedDevelopers.filter(
@@ -1966,16 +2031,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {chatFeedback.length > 0 && (
+              {filteredFeedback.length > 0 && (
                 <button
                   type="button"
                   onClick={() => {
-                    const allSelected = selectedFeedbackIds.length === chatFeedback.length;
-                    setSelectedFeedbackIds(allSelected ? [] : chatFeedback.map(f => f.id));
+                    const visibleIds = filteredFeedback.map(f => f.id);
+                    const allSelected = visibleIds.every(id => selectedFeedbackIds.includes(id));
+                    setSelectedFeedbackIds(prev =>
+                      allSelected
+                        ? prev.filter(id => !visibleIds.includes(id))
+                        : Array.from(new Set([...prev, ...visibleIds]))
+                    );
                   }}
                   className="flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                 >
-                  {selectedFeedbackIds.length === chatFeedback.length ? 'Deselect All' : 'Select All'}
+                  {filteredFeedback.every(f => selectedFeedbackIds.includes(f.id)) ? 'Deselect All' : 'Select All'}
                 </button>
               )}
               <button
@@ -2023,6 +2093,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
           </div>
 
+          {/* Role Category Tabs */}
+          <div className="flex flex-wrap items-center gap-2">
+            {([
+              { id: 'consultant', label: `Consultant Feedback (${consultantFeedback.length})` },
+              { id: 'employee', label: `Employee Feedback (${employeeFeedback.length})` },
+              { id: 'admin', label: `Admin Feedback (${adminFeedback.length})` }
+            ] as const).map(tab => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setFeedbackRoleTab(tab.id)}
+                className={`rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+                  feedbackRoleTab === tab.id
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
           {devSendNotice && (
             <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
               {devSendNotice}
@@ -2039,13 +2131,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
               Loading feedback...
             </div>
-          ) : !feedbackError && chatFeedback.length === 0 ? (
+          ) : !feedbackError && filteredFeedback.length === 0 ? (
             <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-              No chatbot feedback has been submitted yet.
+              No {feedbackRoleTab} feedback has been submitted yet.
             </div>
           ) : (
             <div className="space-y-3">
-              {chatFeedback.map(item => {
+              {filteredFeedback.map(item => {
                 const isSelected = selectedFeedbackIds.includes(item.id);
                 return (
                 <article
@@ -2069,7 +2161,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </span>
                     </label>
                     <div className="flex items-center gap-2">
-                      <time className="text-slate-400 dark:text-slate-500">{new Date(item.createdAt).toLocaleString()}</time>
+                      <time className="text-slate-400 dark:text-slate-500">{new Date(item.createdAt).toLocaleDateString()}</time>
                       <button
                         type="button"
                         onClick={() => void handleDeleteFeedback([item.id])}

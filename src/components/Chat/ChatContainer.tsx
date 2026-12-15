@@ -78,6 +78,61 @@ const getInitialWelcomeMessage = (role: PolicyRole | 'admin', employeeId: string
   };
 };
 
+function renderInlineFormatted(line: string): React.ReactNode {
+  const parts = line.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold">
+          {part.slice(2, -2).replace(/\*/g, '')}
+        </strong>
+      );
+    }
+    return <React.Fragment key={idx}>{part.replace(/\*/g, '')}</React.Fragment>;
+  });
+}
+
+function formatChatText(text: string): React.ReactNode {
+  const lines = text.split(/\r?\n/);
+  return lines.map((rawLine, idx) => {
+    const trimmed = rawLine.trim();
+    if (!trimmed) {
+      return <div key={idx} className="h-2" />;
+    }
+    if (/^#{1,4}\s+/.test(trimmed)) {
+      const heading = trimmed.replace(/^#{1,4}\s+/, '');
+      return (
+        <div key={idx} className="font-bold text-slate-900 dark:text-white mt-2 mb-1">
+          {renderInlineFormatted(heading)}
+        </div>
+      );
+    }
+    if (/^[-*•]\s+/.test(trimmed)) {
+      const item = trimmed.replace(/^[-*•]\s+/, '');
+      return (
+        <div key={idx} className="flex items-start gap-2 pl-1 my-0.5">
+          <span className="text-pink-500 font-bold leading-5 select-none">•</span>
+          <span className="flex-1">{renderInlineFormatted(item)}</span>
+        </div>
+      );
+    }
+    const numMatch = trimmed.match(/^(\d+\.)\s+(.*)$/);
+    if (numMatch) {
+      return (
+        <div key={idx} className="flex items-start gap-2 pl-1 my-0.5">
+          <span className="font-semibold text-pink-600 dark:text-pink-400 min-w-[1.25rem]">{numMatch[1]}</span>
+          <span className="flex-1">{renderInlineFormatted(numMatch[2])}</span>
+        </div>
+      );
+    }
+    return (
+      <div key={idx} className="my-0.5">
+        {renderInlineFormatted(rawLine)}
+      </div>
+    );
+  });
+}
+
 export const ChatContainer: React.FC<ChatContainerProps> = ({
   currentRole,
   isAdminAuthenticated,
@@ -471,8 +526,8 @@ export const ChatContainer: React.FC<ChatContainerProps> = ({
                   </div>
                 )}
 
-                <div className="whitespace-pre-line select-text">
-                  {msg.text}
+                <div className="select-text">
+                  {formatChatText(msg.text)}
                 </div>
 
                 {msg.citations && msg.citations.length > 0 && (

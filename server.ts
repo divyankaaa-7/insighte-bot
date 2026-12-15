@@ -433,17 +433,11 @@ app.post('/api/admin/feedback/delete', async (req, res) => {
     return res.status(400).json({ message: 'Please select at least one feedback item to delete.' });
   }
   try {
-    let updatedFeedback: ChatFeedback[] = [];
-    const write = feedbackWriteQueue.then(async () => {
-      const existing = await readChatFeedback();
-      updatedFeedback = existing.filter(item => !ids.includes(item.id));
-      await mkdir(path.dirname(feedbackFilePath), { recursive: true });
-      await writeFile(feedbackFilePath, JSON.stringify(updatedFeedback, null, 2), 'utf8');
-    });
-    feedbackWriteQueue = write.catch(error => {
-      console.error('Could not delete chatbot feedback:', error);
-    });
-    await write;
+    await feedbackWriteQueue.catch(() => undefined);
+    const existing = await readChatFeedback();
+    const updatedFeedback = existing.filter(item => !ids.includes(item.id));
+    await mkdir(path.dirname(feedbackFilePath), { recursive: true });
+    await writeFile(feedbackFilePath, JSON.stringify(updatedFeedback, null, 2), 'utf8');
     return res.json({ success: true, feedback: updatedFeedback });
   } catch (error) {
     console.error('Could not delete chatbot feedback:', error);
@@ -1700,7 +1694,7 @@ INSTRUCTIONS:
 3. ALWAYS cite the exact Source Document, Section/Subtopic, and Original Page Number from the context (e.g. "[${matchedProvisions[0]?.policyType === 'consultant' ? 'Consultant Policy Book' : 'Employee Policy Book'} — Section, Page N]").
 4. Never fabricate page numbers, policy provisions, or legal commitments not present in the retrieved provisions.
 5. If the retrieved provisions do not contain enough information to answer a specific part of the question, explicitly state that the uploaded policy knowledge base does not contain sufficient information for that detail and advise contacting ${INSIGHTE_COMPANY_PROFILE.supportEmail}.
-6. Format your answer cleanly with Markdown bolding and bullet points.`;
+6. ALWAYS present your answer as a clear, pointwise explanation using numbered points (1., 2., 3.) or bullet points (•), with each point clearly explaining one rule, condition, or step. Do NOT use asterisk (*) bullet points.`;
 
         const prompt = `COMPANY CONTEXT:
 ${INSIGHTE_COMPANY_PROFILE.name} - ${INSIGHTE_COMPANY_PROFILE.tagline}
