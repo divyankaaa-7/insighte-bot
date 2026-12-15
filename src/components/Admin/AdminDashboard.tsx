@@ -29,7 +29,8 @@ import {
   Layers,
   History,
   FileSearch,
-  X
+  X,
+  Send
 } from 'lucide-react';
 import { LogoConfig, PolicyCategory, PolicyDocumentRecord, PolicyProvision, PolicyRole } from '../../types';
 import { INITIAL_CONSULTANT_POLICIES, INITIAL_EMPLOYEE_POLICIES } from '../../data/defaultPolicies';
@@ -80,6 +81,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [chatFeedback, setChatFeedback] = useState<ChatFeedback[]>([]);
   const [feedbackLoading, setFeedbackLoading] = useState(false);
   const [feedbackError, setFeedbackError] = useState('');
+  const [selectedFeedbackIds, setSelectedFeedbackIds] = useState<string[]>([]);
+  const [sendingToDevs, setSendingToDevs] = useState(false);
+  const [devSendNotice, setDevSendNotice] = useState('');
+  const [isDevModalOpen, setIsDevModalOpen] = useState(false);
+  const [savedDevelopers, setSavedDevelopers] = useState<Array<{ name: string; contact: string; email: string; link: string }>>(() => {
+    try {
+      const raw = localStorage.getItem('insighte_saved_developers');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [devName, setDevName] = useState('');
+  const [devContact, setDevContact] = useState('');
+  const [devEmail, setDevEmail] = useState('');
+  const [devLink, setDevLink] = useState('');
+  const [saveDevContact, setSaveDevContact] = useState(true);
   const hasLoadedFeedback = useRef(false);
 
   // Selected category in active tab
@@ -1807,19 +1825,177 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       )}
 
-      {activeTab === 'feedback' && (
+      {activeTab === 'feedback' && (() => {
+        const toggleFeedbackSelection = (id: string) => {
+          setSelectedFeedbackIds(prev =>
+            prev.includes(id) ? prev.filter(itemId => itemId !== id) : [...prev, id]
+          );
+        };
+
+        const handleDeleteFeedback = async (ids: string[]) => {
+          if (ids.length === 0) return;
+          const msg = ids.length === 1
+            ? 'Delete this feedback item?'
+            : `Delete ${ids.length} selected feedback items?`;
+          if (!window.confirm(msg)) return;
+          try {
+            const response = await fetch('/api/admin/feedback/delete', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ ids })
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.message || 'Could not delete feedback.');
+            setChatFeedback(Array.isArray(result.feedback) ? result.feedback : chatFeedback.filter(f => !ids.includes(f.id)));
+            setSelectedFeedbackIds(prev => prev.filter(id => !ids.includes(id)));
+          } catch (error) {
+            alert(error instanceof Error ? error.message : 'Could not delete feedback.');
+          }
+        };
+
+        const handleSendToDevelopers = async (mode: 'whatsapp' | 'email' | 'csv' | 'pdf' | 'copy') => {
+          if (selectedFeedbackIds.length === 0) return;
+          if (!devName.trim()) {
+            alert('Please enter the developer name.');
+            return;
+          }
+          const selectedItems = chatFeedback.filter(item => selectedFeedbackIds.includes(item.id));
+          const developerPayload = {
+            name: devName.trim(),
+            contact: devContact.trim(),
+            email: devEmail.trim(),
+            link: devLink.trim()
+          };
+
+          const bodyText = selectedItems
+            .map((item, idx) => `${idx + 1}. [${item.role}] Q: ${item.question}\nComment: ${item.comment}`)
+            .join('\n\n');
+
+          if (mode === 'whatsapp') {
+            const encoded = encodeURIComponent(`*Insighte Bot Feedback (${selectedItems.length} items)*\nFor: ${developerPayload.name}\n\n${bodyText}`.slice(0, 3000));
+            const digits = developerPayload.contact.replace(/[^\d]/g, '');
+            const url = digits
+              ? `https://api.whatsapp.com/send?phone=${digits}&text=${encoded}`
+              : `https://api.whatsapp.com/send?text=${encoded}`;
+            window.open(url, '_blank');
+          } else if (mode === 'email') {
+            const composeUrl = new URL('https://mail.google.com/mail/');
+            composeUrl.searchParams.set('view', 'cm');
+            composeUrl.searchParams.set('fs', '1');
+            if (developerPayload.email) {
+              composeUrl.searchParams.set('to', developerPayload.email);
+            }
+            composeUrl.searchParams.set('su', `Insighte Bot Feedback (${selectedItems.length} items)`);
+            composeUrl.searchParams.set('body', bodyText);
+            window.open(composeUrl.toString(), '_blank', 'noopener,noreferrer');
+          } else if (mode === 'csv') {
+            const escapeCsv = (val: string) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+            const header = ['Developer Name', 'Developer Email', 'Developer Contact', 'Role', 'Rating', 'Question', 'Answer', 'Comment', 'Created At'];
+            const rows = selectedItems.map(item => [
+              escapeCsv(developerPayload.name),
+              escapeCsv(developerPayload.email),
+              escapeCsv(developerPayload.contact),
+              escapeCsv(item.role),
+              escapeCsv(item.rating ?? ''),
+              escapeCsv(item.question),
+              escapeCsv(item.answer),
+              escapeCsv(item.comment),
+              escapeCsv(item.createdAt)
+            ].join(','));
+            const csvContent = [header.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `developer-feedback-${new Date().toISOString().slice(0, 10)}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+          } else if (mode === 'pdf') {
+            window.print();
+          } else if (mode === 'copy') {
+            try {
+              await navigator.clipboard?.writeText(`Insighte Bot Feedback (${selectedItems.length} items) for ${developerPayload.name}\n\n${bodyText}`);
+            } catch {
+              // ignore clipboard errors
+            }
+          }
+
+          setSendingToDevs(true);
+          setDevSendNotice('');
+          try {
+            const response = await fetch('/api/admin/feedback/send-to-developers', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ items: selectedItems, developer: developerPayload })
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.message || 'Could not send feedback to developers.');
+
+            if (saveDevContact) {
+              const updatedDevs = [
+                developerPayload,
+                ...savedDevelopers.filter(
+                  d => d.name.toLowerCase() !== developerPayload.name.toLowerCase() || d.email.toLowerCase() !== developerPayload.email.toLowerCase()
+                )
+              ].slice(0, 10);
+              setSavedDevelopers(updatedDevs);
+              localStorage.setItem('insighte_saved_developers', JSON.stringify(updatedDevs));
+            }
+
+            setDevSendNotice(`Shared ${selectedItems.length} feedback item(s) with ${developerPayload.name}.`);
+            setSelectedFeedbackIds([]);
+            setIsDevModalOpen(false);
+            setTimeout(() => setDevSendNotice(''), 5000);
+          } catch (error) {
+            alert(error instanceof Error ? error.message : 'Could not send feedback to developers.');
+          } finally {
+            setSendingToDevs(false);
+          }
+        };
+
+        return (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Chatbot Feedback</h3>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Review comments alongside their questions and answers, then use curated examples to improve future responses.
+                Review comments alongside their questions and answers, then select items to delete or send to developers.
               </p>
               <p className="mt-1 text-[11px] text-amber-700 dark:text-amber-300">
                 Feedback is collected for review; it does not automatically train the model.
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {chatFeedback.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const allSelected = selectedFeedbackIds.length === chatFeedback.length;
+                    setSelectedFeedbackIds(allSelected ? [] : chatFeedback.map(f => f.id));
+                  }}
+                  className="flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                >
+                  {selectedFeedbackIds.length === chatFeedback.length ? 'Deselect All' : 'Select All'}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setIsDevModalOpen(true)}
+                disabled={selectedFeedbackIds.length === 0 || sendingToDevs}
+                className="flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Send className="h-3.5 w-3.5" />
+                {`Send to Developers (${selectedFeedbackIds.length})`}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleDeleteFeedback(selectedFeedbackIds)}
+                disabled={selectedFeedbackIds.length === 0}
+                className="flex items-center gap-1.5 rounded-xl border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-rose-800 dark:text-rose-400 dark:hover:bg-rose-950/40"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {`Delete (${selectedFeedbackIds.length})`}
+              </button>
               <button
                 onClick={() => {
                   const blob = new Blob([JSON.stringify(chatFeedback, null, 2)], { type: 'application/json' });
@@ -1847,6 +2023,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
           </div>
 
+          {devSendNotice && (
+            <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
+              {devSendNotice}
+            </div>
+          )}
+
           {feedbackError && (
             <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300">
               {feedbackError}
@@ -1863,13 +2045,41 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
           ) : (
             <div className="space-y-3">
-              {chatFeedback.map(item => (
-                <article key={item.id} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+              {chatFeedback.map(item => {
+                const isSelected = selectedFeedbackIds.includes(item.id);
+                return (
+                <article
+                  key={item.id}
+                  className={`space-y-3 rounded-2xl border p-4 shadow-xs transition-colors ${
+                    isSelected
+                      ? 'border-indigo-400 bg-indigo-50/30 dark:border-indigo-700 dark:bg-indigo-950/20'
+                      : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
+                  }`}
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                    <span className="rounded-full bg-slate-100 px-2.5 py-1 font-semibold capitalize text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                      {item.role} {item.rating ? `· ${item.rating === 'helpful' ? 'Helpful' : 'Not helpful'}` : ''}
-                    </span>
-                    <time className="text-slate-400 dark:text-slate-500">{new Date(item.createdAt).toLocaleString()}</time>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => toggleFeedbackSelection(item.id)}
+                        className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                      />
+                      <span className="rounded-full bg-slate-100 px-2.5 py-1 font-semibold capitalize text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                        {item.role} {item.rating ? `· ${item.rating === 'helpful' ? 'Helpful' : 'Not helpful'}` : ''}
+                      </span>
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <time className="text-slate-400 dark:text-slate-500">{new Date(item.createdAt).toLocaleString()}</time>
+                      <button
+                        type="button"
+                        onClick={() => void handleDeleteFeedback([item.id])}
+                        className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+                        title="Delete feedback"
+                        aria-label="Delete feedback"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </div>
                   <div>
                     <h4 className="mb-1 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Question</h4>
@@ -1884,11 +2094,175 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <p className="whitespace-pre-wrap text-xs leading-relaxed text-slate-800 dark:text-slate-200">{item.comment}</p>
                   </div>
                 </article>
-              ))}
+                );
+              })}
+            </div>
+          )}
+
+          {isDevModalOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+              <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                      Send Feedback to Developer ({selectedFeedbackIds.length} selected)
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Choose a saved developer or enter new developer contact details.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsDevModalOpen(false)}
+                    className="rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  >
+                    Close
+                  </button>
+                </div>
+
+                {savedDevelopers.length > 0 && (
+                  <div className="mb-4">
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+                      Saved Developers
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                      {savedDevelopers.map((dev, idx) => (
+                        <button
+                          key={`${dev.name}-${idx}`}
+                          type="button"
+                          onClick={() => {
+                            setDevName(dev.name);
+                            setDevContact(dev.contact);
+                            setDevEmail(dev.email);
+                            setDevLink(dev.link);
+                          }}
+                          className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300"
+                        >
+                          {dev.name}{dev.email ? ` (${dev.email})` : ''}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                      Developer Name *
+                    </label>
+                    <input
+                      type="text"
+                      value={devName}
+                      onChange={e => setDevName(e.target.value)}
+                      placeholder="e.g. Rahul Sharma"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/50 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                        Email
+                      </label>
+                      <input
+                        type="email"
+                        value={devEmail}
+                        onChange={e => setDevEmail(e.target.value)}
+                        placeholder="dev@insighte.in"
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/50 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                        Contact / Phone / Slack
+                      </label>
+                      <input
+                        type="text"
+                        value={devContact}
+                        onChange={e => setDevContact(e.target.value)}
+                        placeholder="+91 98765 43210"
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/50 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+                      Issue / Ticket / Doc Link (optional)
+                    </label>
+                    <input
+                      type="url"
+                      value={devLink}
+                      onChange={e => setDevLink(e.target.value)}
+                      placeholder="https://github.com/..."
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/50 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    />
+                  </div>
+
+                  <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer pt-1">
+                    <input
+                      type="checkbox"
+                      checked={saveDevContact}
+                      onChange={e => setSaveDevContact(e.target.checked)}
+                      className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                    />
+                    <span>Save developer details for future use</span>
+                  </label>
+                </div>
+
+                <div className="mt-5">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
+                    Export &amp; Share
+                  </label>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      disabled={sendingToDevs}
+                      onClick={() => void handleSendToDevelopers('whatsapp')}
+                      className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
+                    >
+                      WhatsApp
+                    </button>
+                    <button
+                      type="button"
+                      disabled={sendingToDevs}
+                      onClick={() => void handleSendToDevelopers('email')}
+                      className="rounded-xl border border-purple-200 bg-purple-50 px-3 py-2 text-xs font-semibold text-purple-700 hover:bg-purple-100 disabled:opacity-50 dark:border-purple-800 dark:bg-purple-950/50 dark:text-purple-300"
+                    >
+                      Email
+                    </button>
+                    <button
+                      type="button"
+                      disabled={sendingToDevs}
+                      onClick={() => void handleSendToDevelopers('csv')}
+                      className="rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300"
+                    >
+                      Export CSV
+                    </button>
+                    <button
+                      type="button"
+                      disabled={sendingToDevs}
+                      onClick={() => void handleSendToDevelopers('pdf')}
+                      className="rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-xs font-semibold text-orange-700 hover:bg-orange-100 disabled:opacity-50 dark:border-orange-800 dark:bg-orange-950/50 dark:text-orange-300"
+                    >
+                      Export PDF
+                    </button>
+                    <button
+                      type="button"
+                      disabled={sendingToDevs}
+                      onClick={() => void handleSendToDevelopers('copy')}
+                      className="col-span-2 sm:col-span-2 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                    >
+                      Copy Transcript
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           )}
         </div>
-      )}
+        );
+      })()}
 
       {activeTab === 'upload' && (
         <PolicyUploader

@@ -426,6 +426,74 @@ app.get('/api/admin/feedback', async (req, res) => {
   }
 });
 
+app.post('/api/admin/feedback/delete', async (req, res) => {
+  if (!requireAdminSession(req, res)) return;
+  const { ids } = req.body ?? {};
+  if (!Array.isArray(ids) || ids.length === 0) {
+    return res.status(400).json({ message: 'Please select at least one feedback item to delete.' });
+  }
+  try {
+    let updatedFeedback: ChatFeedback[] = [];
+    const write = feedbackWriteQueue.then(async () => {
+      const existing = await readChatFeedback();
+      updatedFeedback = existing.filter(item => !ids.includes(item.id));
+      await mkdir(path.dirname(feedbackFilePath), { recursive: true });
+      await writeFile(feedbackFilePath, JSON.stringify(updatedFeedback, null, 2), 'utf8');
+    });
+    feedbackWriteQueue = write.catch(error => {
+      console.error('Could not delete chatbot feedback:', error);
+    });
+    await write;
+    return res.json({ success: true, feedback: updatedFeedback });
+  } catch (error) {
+    console.error('Could not delete chatbot feedback:', error);
+    return res.status(500).json({ message: 'Could not delete chatbot feedback.' });
+  }
+});
+
+const developerRequestsFilePath = path.resolve(process.cwd(), 'data', 'developer-requests.json');
+
+app.post('/api/admin/feedback/send-to-developers', async (req, res) => {
+  if (!requireAdminSession(req, res)) return;
+  const { items, developer } = req.body ?? {};
+  if (!Array.isArray(items) || items.length === 0) {
+    return res.status(400).json({ message: 'Please select at least one feedback item to send.' });
+  }
+  if (!developer || typeof developer.name !== 'string' || !developer.name.trim()) {
+    return res.status(400).json({ message: 'Developer name is required.' });
+  }
+  try {
+    let existing: unknown[] = [];
+    try {
+      const raw = await readFile(developerRequestsFilePath, 'utf8');
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) existing = parsed;
+    } catch (error) {
+      if (!(error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT')) {
+        throw error;
+      }
+    }
+    const batch = {
+      id: randomUUID(),
+      sentAt: new Date().toISOString(),
+      count: items.length,
+      developer: {
+        name: developer.name.trim(),
+        contact: typeof developer.contact === 'string' ? developer.contact.trim() : '',
+        email: typeof developer.email === 'string' ? developer.email.trim() : '',
+        link: typeof developer.link === 'string' ? developer.link.trim() : ''
+      },
+      items
+    };
+    await mkdir(path.dirname(developerRequestsFilePath), { recursive: true });
+    await writeFile(developerRequestsFilePath, JSON.stringify([...existing, batch], null, 2), 'utf8');
+    return res.status(201).json({ success: true, id: batch.id, count: items.length });
+  } catch (error) {
+    console.error('Could not send feedback to developers:', error);
+    return res.status(500).json({ message: 'Could not send feedback to developers.' });
+  }
+});
+
 // Sync updated policies from Admin — also persists to disk
 app.post('/api/policies/sync', async (req, res) => {
   if (!requireAdminSession(req, res)) return;
